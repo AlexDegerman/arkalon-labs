@@ -114,7 +114,6 @@ export function getVeteranRank(exp: number): VeteranRankDefinition {
 export interface ZoneDefinition {
   zone: ExcavationZone
   label: string
-  description: string
   successRate: number // 0-1
   durationSeconds: number
   dustYieldMin: number
@@ -128,14 +127,12 @@ export interface ZoneDefinition {
   salvageDust: number
   duplicateRelicDust: number
   unlockHint?: string
-  failureDescription: string
 }
 
 export const ZONE_DEFINITIONS: ZoneDefinition[] = [
   {
     zone: 'safe',
     label: 'Safe Sectors',
-    description: 'Stable space with no risk. Fast-turnaround reconnaissance.',
     successRate: 1.0,
     durationSeconds: 300, // 5 minutes
     dustYieldMin: 8,
@@ -147,14 +144,11 @@ export const ZONE_DEFINITIONS: ZoneDefinition[] = [
     relicDropChance: 0,
     repairSeconds: 0,
     salvageDust: 0,
-    duplicateRelicDust: 0,
-    failureDescription: 'N/A'
+    duplicateRelicDust: 0
   },
   {
     zone: 'unstable',
     label: 'Unstable Rifts',
-    description:
-      'Volatile sub-space rift. Moderate Dust, Operation Points, and Relic 9 drops.',
     successRate: 0.75,
     durationSeconds: 1200, // 20 minutes
     dustYieldMin: 45,
@@ -166,14 +160,11 @@ export const ZONE_DEFINITIONS: ZoneDefinition[] = [
     relicDropChance: 0.05,
     repairSeconds: UNSTABLE_RIFT_REPAIR_SECONDS,
     salvageDust: 0,
-    duplicateRelicDust: 75,
-    failureDescription: 'Probe enters 3-minute repair cycle.'
+    duplicateRelicDust: 75
   },
   {
     zone: 'void',
     label: 'Void Depths',
-    description:
-      'Medium-range survey. High Dust, Operation Points, and -5% active Research skips.',
     successRate: 0.6,
     durationSeconds: 7200, // 2 hours
     dustYieldMin: 300,
@@ -186,15 +177,11 @@ export const ZONE_DEFINITIONS: ZoneDefinition[] = [
     repairSeconds: 720,
     salvageDust: 40,
     duplicateRelicDust: 200,
-    unlockHint: 'Requires Tier I Prestige or 10M RP',
-    failureDescription:
-      'Probe enters 12-minute structural repair cycle with partial salvage.'
+    unlockHint: 'Requires Tier I Prestige or 10M RP'
   },
   {
     zone: 'singularity',
     label: 'Singularity Rift',
-    description:
-      'Deep-space collapse zone. Heavy Dust, Operation Points, and -10% Research skips.',
     successRate: 0.5,
     durationSeconds: 28800, // 8 hours (overnight/workday)
     dustYieldMin: 1600,
@@ -207,15 +194,11 @@ export const ZONE_DEFINITIONS: ZoneDefinition[] = [
     repairSeconds: 1800,
     salvageDust: 150,
     duplicateRelicDust: 500,
-    unlockHint: 'Requires Tier II Prestige or Era 4 (10^35 RP)',
-    failureDescription:
-      'Probe enters 30-minute repair cycle with 150 salvage Dust.'
+    unlockHint: 'Requires Tier II Prestige or Era 4 (10^35 RP)'
   },
   {
     zone: 'omega',
     label: 'Omega Horizon',
-    description:
-      'Endgame boundary survey: massive Dust/PTS, -25% Research skips, and 25% Anomaly ignition.',
     successRate: 0.45,
     durationSeconds: 86400, // 24 hours (daily cycle)
     dustYieldMin: 6000,
@@ -228,9 +211,7 @@ export const ZONE_DEFINITIONS: ZoneDefinition[] = [
     repairSeconds: 3600,
     salvageDust: 600,
     duplicateRelicDust: 1200,
-    unlockHint: 'Requires Tier III Prestige or Era 6 (10^85 RP)',
-    failureDescription:
-      'Probe enters 60-minute repair cycle with 600 salvage Dust.'
+    unlockHint: 'Requires Tier III Prestige or Era 6 (10^85 RP)'
   }
 ]
 

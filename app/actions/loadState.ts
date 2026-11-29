@@ -53,6 +53,7 @@ export async function loadState(): Promise<LoadResult> {
         completedNodes?: string[]
         activeSlots?: ResearchSlotState[]
         queue?: string[]
+        timers?: Record<string, number>
         infiniteLevels?: Record<string, number>
         o6BypassUsed?: boolean
       } | null
@@ -126,7 +127,6 @@ export async function loadState(): Promise<LoadResult> {
         totalPrestigesTier1?: number
         totalPrestigesTier2?: number
         totalPrestigesTier3?: number
-        totalResearchNodesCompleted?: number
         peakRPPerSec?: string
         peakLifetimePoints?: string
         allTimePoints?: string
@@ -171,6 +171,7 @@ export async function loadState(): Promise<LoadResult> {
       completedResearchNodes: researchData.completedNodes ?? [],
       activeResearchSlots: researchData.activeSlots ?? [],
       researchQueue: researchData.queue ?? [],
+      researchTimers: researchData.timers ?? {},
       infiniteResearchLevels: researchData.infiniteLevels ?? {},
       o6BypassUsed: Boolean(researchData.o6BypassUsed),
       resonanceMemoryAR: prestigeData.resonanceMemoryAR ?? 0,
@@ -229,7 +230,6 @@ export async function loadState(): Promise<LoadResult> {
         totalPrestigesTier1: statsData.totalPrestigesTier1 ?? 0,
         totalPrestigesTier2: statsData.totalPrestigesTier2 ?? 0,
         totalPrestigesTier3: statsData.totalPrestigesTier3 ?? 0,
-        totalResearchNodesCompleted: statsData.totalResearchNodesCompleted ?? 0,
         peakRPPerSec: statsData.peakRPPerSec ?? '0',
         peakLifetimePoints:
           statsData.peakLifetimePoints ?? row.lifetime_points ?? '0',

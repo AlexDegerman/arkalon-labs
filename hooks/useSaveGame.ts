@@ -28,7 +28,6 @@ import { useMusicStore } from '@/app/stores/musicStore'
 import { awardRelic } from '@/app/stores/actions/relicActions'
 import { recalculatePPS } from '@/lib/productionEngine'
 import { dispatchMegaprojectComplete } from '@/lib/dialogueDispatcher'
-import { UPDATES_VERSION } from '@/lib/updates'
 import type { UITheme } from '@/types/game'
 
 type SaveStatus = 'synced' | 'saving' | 'error' | 'offline' | '--'
@@ -341,5 +340,5 @@ export function useSaveGame(canSave = true) {
     }
   }, [doCloudSave])
 
-  return { saveStatus, lastSaveLabel, doCloudSave }
+  return { saveStatus, lastSaveLabel }
 }

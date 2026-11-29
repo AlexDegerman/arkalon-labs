@@ -111,7 +111,7 @@ export function equipRelic(relicId: number, silent = false): void {
   useGameStore.getState().recalcPPS()
 }
 
-// Unequips a relic from its slot, starting the swap cooldown
+// Unequips a relic from its slot
 export function unequipRelic(relicId: number): void {
   const store = useGameStore.getState()
   if (store.activeChallengeRestrictions?.relicsDisabled) return

@@ -81,6 +81,7 @@ function simulateOfflineProbes(
   elapsedSeconds: number
 ): NonNullable<OfflineProgressPayload['cachedProbeResult']> & {
   probesCompletedCount: number
+  dustEarned: number
   opEarned: number
   totalResearchCut: number
   shouldIgniteAnomaly: boolean
@@ -188,7 +189,6 @@ function simulateOfflineProbes(
             probesCompletedCount++
             const newExp = (probe.expeditionsCompleted ?? 0) + 1
             probe.expeditionsCompleted = newExp
-            probe.veteranRank = getVeteranRank(newExp).rank
             probe.status = 'idle'
             probe.zone = null
             probe.scanDuration = undefined
@@ -302,7 +302,6 @@ function simulateOfflineProbes(
             probesCompletedCount++
             const newExp = (p.expeditionsCompleted ?? 0) + 1
             p.expeditionsCompleted = newExp
-            p.veteranRank = getVeteranRank(newExp).rank
             p.status = 'idle'
             p.zone = null
             p.timerRemaining = 0
@@ -365,7 +364,6 @@ function simulateOfflineProbes(
             probesCompletedCount++
             const newExp = (p.expeditionsCompleted ?? 0) + 1
             p.expeditionsCompleted = newExp
-            p.veteranRank = getVeteranRank(newExp).rank
             p.status = 'idle'
             p.zone = null
             p.scanDuration = undefined
@@ -456,6 +454,7 @@ export function calculateOfflineProgress(
 
   let currentRP = state.researchPoints
   let simLifetime = state.lifetimePoints
+  let simCurrentRunSeconds = state.stats.currentRunSeconds ?? 0
   let totalNetRP = 0n
   let synthDustExact = 0
   let synthOpExact = 0
@@ -467,6 +466,7 @@ export function calculateOfflineProgress(
   let megaprojectRPAbsorbed = state.megaprojectRPAbsorbed
   let dysonSwarmLevel = state.dysonSwarmLevel ?? 0
   const completedMegaprojects = [...state.completedMegaprojects]
+  const simResearchTimers = { ...(state.researchTimers ?? {}) }
 
   const simState: GameState = {
     ...state,
@@ -474,12 +474,17 @@ export function calculateOfflineProgress(
     completedResearchNodes: currentCompleted,
     activeResearchSlots: slots,
     researchQueue: currentQueue,
+    researchTimers: simResearchTimers,
     activeAnomalyType,
     anomalyTimeRemaining,
     activeMegaprojectId,
     megaprojectRPAbsorbed,
     completedMegaprojects,
-    dysonSwarmLevel
+    dysonSwarmLevel,
+    stats: {
+      ...state.stats,
+      currentRunSeconds: Math.floor(simCurrentRunSeconds)
+    }
   }
 
   const fillEmptyResearchSlots = () => {
@@ -506,15 +511,33 @@ export function calculateOfflineProgress(
         const node = RESEARCH_NODE_MAP[id]
         if (!node || activeBranches.has(node.branch)) return false
         if (!isNodeAvailable(id, simState)) return false
-        return currentRP >= getNodeCost(id, simState)
+        const saved = simResearchTimers[id]
+        const cost = saved !== undefined ? 0n : getNodeCost(id, simState)
+        return currentRP >= cost
       })
       if (qIdx === -1) break
 
       const nextId = currentQueue[qIdx]
-      currentRP -= getNodeCost(nextId, simState)
+      const savedTimer = simResearchTimers[nextId]
+      const isPrepaid = savedTimer !== undefined
+      const cost = isPrepaid ? 0n : getNodeCost(nextId, simState)
+      currentRP -= cost
       currentQueue.splice(qIdx, 1)
+      if (isPrepaid) {
+        delete simResearchTimers[nextId]
+      }
+
+      const node = RESEARCH_NODE_MAP[nextId]
+      if (
+        node?.prerequisiteId &&
+        !currentCompleted.includes(node.prerequisiteId)
+      ) {
+        simState.o6BypassUsed = true
+      }
+
       const studyTime = getEffectiveStudyTime(nextId, simState)
-      if (studyTime === 0) {
+      const timerRemaining = isPrepaid ? savedTimer : studyTime
+      if (timerRemaining === 0) {
         if (!currentCompleted.includes(nextId)) {
           currentCompleted.push(nextId)
           newlyCompletedCount++
@@ -524,7 +547,8 @@ export function calculateOfflineProgress(
       } else {
         slots[emptyIdx] = {
           nodeId: nextId,
-          timerRemaining: studyTime
+          timerRemaining,
+          totalDuration: studyTime
         }
       }
     }
@@ -604,8 +628,16 @@ export function calculateOfflineProgress(
           }
         }
       }
+
+      if (currentCompleted.includes('R7') && simCurrentRunSeconds < 300) {
+        const timeToR7Expiry = 300 - simCurrentRunSeconds
+        if (timeToR7Expiry > 0) {
+          dt = Math.min(dt, timeToR7Expiry)
+        }
+      }
     }
 
+    simCurrentRunSeconds += dt
     simState.researchPoints = currentRP
     simState.lifetimePoints = simLifetime
     simState.activeAnomalyType = activeAnomalyType
@@ -614,6 +646,10 @@ export function calculateOfflineProgress(
     simState.activeMegaprojectId = activeMegaprojectId
     simState.megaprojectRPAbsorbed = megaprojectRPAbsorbed
     simState.dysonSwarmLevel = dysonSwarmLevel
+    simState.stats = {
+      ...state.stats,
+      currentRunSeconds: Math.floor(simCurrentRunSeconds)
+    }
 
     const segPPS = recalculatePPS(simState)
     const segRates = getSynthesizerRates(simState)
@@ -715,15 +751,33 @@ export function calculateOfflineProgress(
               const node = RESEARCH_NODE_MAP[id]
               if (!node || otherBranches.has(node.branch)) return false
               if (!isNodeAvailable(id, simState)) return false
-              return currentRP >= getNodeCost(id, simState)
+              const saved = simResearchTimers[id]
+              const cost = saved !== undefined ? 0n : getNodeCost(id, simState)
+              return currentRP >= cost
             })
             if (qIdx !== -1) {
               const nextId = currentQueue[qIdx]
-              currentRP -= getNodeCost(nextId, simState)
+              const node = RESEARCH_NODE_MAP[nextId]
+              const savedTimer = simResearchTimers[nextId]
+              const isPrepaid = savedTimer !== undefined
+              const cost = isPrepaid ? 0n : getNodeCost(nextId, simState)
+              currentRP -= cost
               currentQueue.splice(qIdx, 1)
+              if (isPrepaid) {
+                delete simResearchTimers[nextId]
+              }
+              if (
+                node?.prerequisiteId &&
+                !currentCompleted.includes(node.prerequisiteId)
+              ) {
+                simState.o6BypassUsed = true
+              }
+              const studyTime = getEffectiveStudyTime(nextId, simState)
+              const timerRemaining = isPrepaid ? savedTimer : studyTime
               slots[i] = {
                 nodeId: nextId,
-                timerRemaining: getEffectiveStudyTime(nextId, simState)
+                timerRemaining,
+                totalDuration: studyTime
               }
             }
           }
@@ -831,12 +885,13 @@ export function calculateOfflineProgress(
       completedResearchNodes: currentCompleted,
       activeResearchSlots: slots,
       researchQueue: currentQueue,
+      researchTimers: simResearchTimers,
+      o6BypassUsed: Boolean(simState.o6BypassUsed),
       researchPointsAfterSpend: currentRP,
       newlyCompletedCount
     },
     cachedProbeResult: {
       probes: probeSim.probes,
-      dustEarned: probeSim.dustEarned,
       newRelics: probeSim.newRelics,
       relic9PityGain: probeSim.relic9PityGain
     },
@@ -849,7 +904,6 @@ export function calculateOfflineProgress(
       timeToNextAnomalyCheck
     },
     ec3CollapseTriggered,
-    ec3CollapseCount,
     ec3FinalPrestigeTimeMs,
     ec3PostCollapseRunSeconds,
     anomaliesResolvedCount
@@ -867,13 +921,14 @@ export function applyOfflineProgress(
     completedResearchNodes: state.completedResearchNodes,
     activeResearchSlots: state.activeResearchSlots,
     researchQueue: state.researchQueue,
+    researchTimers: state.researchTimers ?? {},
+    o6BypassUsed: state.o6BypassUsed,
     researchPointsAfterSpend: state.researchPoints + payload.rpEarned,
     newlyCompletedCount: 0
   }
 
   const probeResult = payload.cachedProbeResult ?? {
     probes: state.probes,
-    dustEarned: 0,
     newRelics: [],
     relic9PityGain: 0
   }
@@ -983,6 +1038,8 @@ export function applyOfflineProgress(
     const resetPatch = buildTier1ResetState(preCollapseState, 0, true, true)
     return {
       ...resetPatch,
+      researchTimers: researchSim.researchTimers ?? state.researchTimers ?? {},
+      o6BypassUsed: researchSim.o6BypassUsed ?? state.o6BypassUsed,
       artifactDust: state.artifactDust + (payload.dustEarned ?? 0),
       currentOperationPoints:
         state.currentOperationPoints + (payload.operationPointsEarned ?? 0),
@@ -1013,9 +1070,6 @@ export function applyOfflineProgress(
         relic4PityCount: nextRelic4Pity,
         relic9PityCount:
           (state.stats.relic9PityCount ?? 0) + probeResult.relic9PityGain,
-        totalResearchNodesCompleted:
-          state.stats.totalResearchNodesCompleted +
-          researchSim.newlyCompletedCount,
         lastPrestigeTime: payload.ec3FinalPrestigeTimeMs ?? Date.now(),
         currentRunSeconds: payload.ec3PostCollapseRunSeconds ?? 0
       }
@@ -1048,6 +1102,8 @@ export function applyOfflineProgress(
     completedResearchNodes: researchSim.completedResearchNodes,
     activeResearchSlots: researchSim.activeResearchSlots,
     researchQueue: researchSim.researchQueue,
+    researchTimers: researchSim.researchTimers ?? state.researchTimers ?? {},
+    o6BypassUsed: researchSim.o6BypassUsed ?? state.o6BypassUsed,
     probes: probeResult.probes,
     unlockedRelics: nextUnlockedRelics,
     relicLevels: nextRelicLevels,
@@ -1081,7 +1137,6 @@ export function applyOfflineProgress(
       relic4PityCount: nextRelic4Pity,
       relic9PityCount:
         (state.stats.relic9PityCount ?? 0) + probeResult.relic9PityGain,
-      totalResearchNodesCompleted: researchSim.completedResearchNodes.length,
       currentRunSeconds:
         (state.stats.currentRunSeconds ?? 0) +
         Math.floor(payload.elapsedSeconds)

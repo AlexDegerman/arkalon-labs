@@ -139,11 +139,6 @@ export default function ChallengeCompleteModal() {
             <p className="text-xs font-bold text-(--text-accent) leading-snug">
               ✦ {payload.rewardDescription}
             </p>
-            {payload.arEarned > 0 && (
-              <p className="text-[11px] font-bold text-purple-300 mt-0.5">
-                + {payload.arEarned.toLocaleString()} Arkalon Resonance Earned
-              </p>
-            )}
           </div>
 
           {/* Metrics Grid */}

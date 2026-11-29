@@ -10,7 +10,6 @@ import { getRelicEffectiveMultiplier } from './relicEffects'
 export interface AnomalyDefinition {
   type: AnomalyType
   label: string
-  description: string
   probability: number // 0-1 weight for weighted random selection
   baseDurationSeconds: number
   // Reward description shown in UI
@@ -21,8 +20,6 @@ export const ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'quantum_surge',
     label: 'Quantum Surge',
-    description:
-      'Spatial energy surge overclocking all facility research engines.',
     probability: 0.35,
     baseDurationSeconds: 60,
     rewardDescription: '3x Global RP Production'
@@ -30,8 +27,6 @@ export const ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'temporal_distortion',
     label: 'Temporal Distortion',
-    description:
-      'Localized chronal distortion accelerating study speeds fivefold.',
     probability: 0.25,
     baseDurationSeconds: 45,
     rewardDescription: '5x Research Speed'
@@ -39,8 +34,6 @@ export const ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'containment_breach',
     label: 'Containment Breach',
-    description:
-      'Sub-atomic vacuum collapse venting contained energy into facility output.',
     probability: 0.2,
     baseDurationSeconds: 45,
     rewardDescription: '2.5x Global RP Production'
@@ -48,8 +41,6 @@ export const ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'arkalon_resonance',
     label: 'Arkalon Resonance',
-    description:
-      'Harmonic convergence synchronizing the Arkalon Core and accelerating yield.',
     probability: 0.2,
     baseDurationSeconds: 60,
     rewardDescription: '2x Global RP Production'
@@ -61,8 +52,6 @@ export const OPERATION_ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'operation_chrono_freeze',
     label: 'Chrono-Freeze Flux',
-    description:
-      'Temporal crystal flux boosting generation and research throughput.',
     probability: 0.25,
     baseDurationSeconds: 60,
     rewardDescription: '2x RP Production & 3x Research Speed'
@@ -70,8 +59,6 @@ export const OPERATION_ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'operation_solar_flare',
     label: 'Solar Flare Overload',
-    description:
-      'Stellar flare radiation directly energizing power generators.',
     probability: 0.25,
     baseDurationSeconds: 60,
     rewardDescription: '3x Output to Energy Generators'
@@ -79,8 +66,6 @@ export const OPERATION_ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'operation_gravity_sink',
     label: 'Gravity Sink Collapse',
-    description:
-      'Gravitational compression channeling collapsed mass into facility output.',
     probability: 0.25,
     baseDurationSeconds: 60,
     rewardDescription: '2.5x Global RP Production'
@@ -88,8 +73,6 @@ export const OPERATION_ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'operation_matrix_inversion',
     label: 'Matrix Inversion',
-    description:
-      'Matrix polarity shift multiplying Arkalon Resonance efficiency.',
     probability: 0.25,
     baseDurationSeconds: 60,
     rewardDescription: '2x Arkalon Resonance Output'
@@ -100,8 +83,6 @@ export const FUSED_ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'fused_singularity_surge',
     label: 'Singularity Surge [Fused]',
-    description:
-      'Collapsing spatial horizon combining Quantum Surge and Containment Breach.',
     probability: 0.5,
     baseDurationSeconds: 60,
     rewardDescription: '4x Global RP Production'
@@ -109,8 +90,6 @@ export const FUSED_ANOMALY_DEFINITIONS: AnomalyDefinition[] = [
   {
     type: 'fused_chronal_breach',
     label: 'Chronal Resonance [Fused]',
-    description:
-      'Harmonic space-time disruption fusing Temporal Distortion and Arkalon Resonance.',
     probability: 0.5,
     baseDurationSeconds: 60,
     rewardDescription: '5x Research Speed & 2x RP'

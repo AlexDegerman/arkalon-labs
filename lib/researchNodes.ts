@@ -10,24 +10,6 @@ import { getRelicRealityBranchCostMultiplier, getRelicResearchSpeedMultiplier, g
 import { RESEARCH_QUEUE_MAX_BASE } from '@/constants/game'
 import { getMegaprojectPhase } from './megaprojectDefs'
 
-export type { ResearchNodeDefinition }
-
-export function getOverclockDetails(
-  nodeId: string,
-  state: GameState,
-  remainingSeconds?: number
-): { cost: bigint; secondsReduced: number } {
-  const fullCost = getNodeCost(nodeId, state)
-  const totalStudyTime = getEffectiveStudyTime(nodeId, state)
-  const secondsReduced = Math.max(5, Math.round(totalStudyTime * 0.25))
-  if (remainingSeconds === undefined || remainingSeconds >= secondsReduced) {
-    return { cost: fullCost, secondsReduced }
-  }
-  const fraction = Math.max(0.05, remainingSeconds / secondsReduced)
-  const cost = (fullCost * BigInt(Math.ceil(fraction * 10000))) / 10000n
-  return { cost: cost > 1n ? cost : 1n, secondsReduced }
-}
-
 // Returns whether O6 prerequisite-bypass is unlocked and still available this run
 export function getO6BypassStatus(state: GameState): {
   unlocked: boolean
@@ -142,6 +124,14 @@ export function getNodeCost(nodeId: string, state: GameState): bigint {
     }
   }
 
+  // CF Quantum Memory: -10% research node costs
+  if (
+    !state.activeChallengeRestrictions?.prestigeUpgradesDisabled &&
+    state.cfUpgrades.quantum_memory > 0
+  ) {
+    cost = (cost * 90n) / 100n
+  }
+
   // Arkalon Matrix Mirror Phase 2: -10% research node costs
   if (getMegaprojectPhase('arkalon_matrix_mirror', state) >= 2) {
     cost = (cost * 90n) / 100n
@@ -158,8 +148,9 @@ export function getEffectiveStudyTime(
   const node = RESEARCH_NODE_MAP[nodeId]
   if (!node || node.isInfinite) return 0
 
-  // SC2 reward: Tier-1 research nodes complete instantly
+  // SC2 reward: Tier-1 research nodes complete instantly inside Challenges
   if (
+    state.activeChallengeId &&
     (state.challengeRecords['SC2']?.completedTiers ?? 0) >= 1 &&
     node.tier === 1
   ) {
@@ -197,6 +188,16 @@ export function getEffectiveStudyTime(
     if (state.cfUpgrades.temporal_compression > 0) {
       time *= 0.75
     }
+
+    // CF Quantum Memory: -20%
+    if (state.cfUpgrades.quantum_memory > 0) {
+      time *= 0.8
+    }
+  }
+
+  // Arkalon Matrix Mirror completion: -30%
+  if (state.completedMegaprojects.includes('arkalon_matrix_mirror')) {
+    time *= 0.7
   }
 
   // R_INF: -1% per level (multiplicative, 95% hard cap)
@@ -225,6 +226,12 @@ export function getEffectiveStudyTime(
   }
   // Arkalon's Left Eye relic (ID 1): +2% Arkalon branch speed per level
   time /= getRelicResearchSpeedMultiplier(node.branch, state)
+
+  // SC2 reward: -10% all research study times per tier
+  const sc2Tiers = state.challengeRecords['SC2']?.completedTiers ?? 0
+  if (sc2Tiers > 0) {
+    time *= Math.pow(0.9, sc2Tiers)
+  }
 
   // SC3 reward: +15% Arkalon Branch research speed per tier
   const sc3Tiers = state.challengeRecords['SC3']?.completedTiers ?? 0

@@ -68,8 +68,6 @@ interface MusicStore {
   trackId: string
   lastIdleTrackId: string
   idleQueue: string[]
-  isPlaying: boolean
-  isCrossfading: boolean
 
   // Audio Channels & Master Controls
   muted: boolean
@@ -79,8 +77,6 @@ interface MusicStore {
 
   setContext: (ctx: BGMContext) => void
   advanceTrack: () => void
-  setIsPlaying: (playing: boolean) => void
-  setIsCrossfading: (crossfading: boolean) => void
 
   setMuted: (muted: boolean) => void
   setVolumeBGM: (volume: number) => void
@@ -93,8 +89,6 @@ export const useMusicStore = create<MusicStore>()((set, get) => ({
   trackId: initialIdleTrack.id,
   lastIdleTrackId: initialIdleTrack.id,
   idleQueue: initialIdleQueue,
-  isPlaying: false,
-  isCrossfading: false,
 
   muted: false,
   volumeBGM: 0.4,
@@ -134,9 +128,6 @@ export const useMusicStore = create<MusicStore>()((set, get) => ({
     const next = pickRandomTrack(context, trackId)
     set({ trackId: next.id })
   },
-
-  setIsPlaying: (isPlaying) => set({ isPlaying }),
-  setIsCrossfading: (isCrossfading) => set({ isCrossfading }),
 
   setMuted: (muted) => {
     set({ muted })

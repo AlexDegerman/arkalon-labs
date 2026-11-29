@@ -304,8 +304,7 @@ export const RESEARCH_NODES: ResearchNodeDefinition[] = [
     label: 'Dimensional Permeability',
     cost: 10n ** 18n,
     studyTimeSeconds: 10800,
-    effectDescription:
-      'Persists across Tier I prestiges and grants 1.10x RP output to all generators.',
+    effectDescription: 'Grants 1.10x RP output to all generators.',
     prerequisiteId: 'R4',
     isInfinite: false
   },
@@ -329,7 +328,7 @@ export const RESEARCH_NODES: ResearchNodeDefinition[] = [
     cost: 10n ** 48n,
     studyTimeSeconds: 72000,
     effectDescription:
-      'Persists across Tier I prestiges; Reality Engines produce 10x RP for 5 minutes after prestige.',
+      'Reality Engines produce 10x RP for 5 minutes after each prestige.',
     prerequisiteId: 'R6',
     isInfinite: false
   },
@@ -435,7 +434,8 @@ export const RESEARCH_NODES: ResearchNodeDefinition[] = [
     label: 'Non-Causal Intercepts',
     cost: 10n ** 32n,
     studyTimeSeconds: 36000,
-    effectDescription: 'Bypass one prerequisite tech choice per reset run.',
+    effectDescription:
+      'Bypass one prerequisite tech choice (refreshes on Tier II/III prestige and Challenges).',
     prerequisiteId: 'O5',
     isInfinite: false
   },

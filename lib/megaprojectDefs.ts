@@ -14,12 +14,6 @@ export interface MegaprojectDefinition {
   requiresAR?: number
   requiresMegaproject?: MegaprojectId // must be completed first
   reward: string
-  // What the megaproject unlocks or provides
-  rewardType:
-    | 'unlock_tier2_prestige'
-    | 'arkalon_auto_research'
-    | 'unlock_tier3_prestige_and_exponent'
-    | 'infinite_dyson_swarm'
 }
 
 export interface MegaprojectPhasePerk {
@@ -79,7 +73,7 @@ export const MEGAPROJECT_PHASE_PERKS: Record<MegaprojectId, MegaprojectPhasePerk
       phase: 4,
       percentThreshold: 100,
       title: 'Deep Sync Active',
-      description: 'Auto-completes T1-T2 research on reset'
+      description: '-30% all research study times'
     }
   ],
   omega_singularity_sphere: [
@@ -149,8 +143,7 @@ export const MEGAPROJECTS: MegaprojectDefinition[] = [
     requiresGeneratorCount2: 50n,
     requiresLifetimeRP: 10n ** 24n,
     reward:
-      'Enables Tier II Prestige (at 100.00 Decillion RP). Permanent 1.5x global multiplier.',
-    rewardType: 'unlock_tier2_prestige'
+      'Enables Tier II Prestige (at 100.00 Decillion RP). Permanent 1.5x global multiplier.'
   },
   {
     id: 'arkalon_matrix_mirror',
@@ -164,8 +157,7 @@ export const MEGAPROJECTS: MegaprojectDefinition[] = [
     requiresMegaproject: 'chronos_array',
     requiresLifetimeRP: 10n ** 45n,
     reward:
-      'Arkalon auto-completes Tier 1-2 research nodes during prestige runs.',
-    rewardType: 'arkalon_auto_research'
+      'Permanently reduces all research study times by 30% (plus Phase 1–3 perks).'
   },
   {
     id: 'omega_singularity_sphere',
@@ -180,8 +172,7 @@ export const MEGAPROJECTS: MegaprojectDefinition[] = [
     requiresMegaproject: 'arkalon_matrix_mirror',
     requiresLifetimeRP: 10n ** 80n,
     reward:
-      'Enables Tier III Prestige (at 10.00 Septenvigintillion RP). +0.25 to master production exponent.',
-    rewardType: 'unlock_tier3_prestige_and_exponent'
+      'Enables Tier III Prestige (at 10.00 Septenvigintillion RP). +0.25 to master production exponent.'
   },
   {
     id: 'dyson_swarm',
@@ -192,8 +183,7 @@ export const MEGAPROJECTS: MegaprojectDefinition[] = [
     requiresMegaproject: 'omega_singularity_sphere',
     requiresLifetimeRP: 10n ** 85n,
     reward:
-      'Repeatable: +10% compounding Global RP per level & asymptotic Production Exponent (+0.02 base, +0.50 cap).',
-    rewardType: 'infinite_dyson_swarm'
+      'Repeatable: +10% compounding Global RP per level & asymptotic Production Exponent (+0.02 base, +0.50 cap).'
   }
 ]
 

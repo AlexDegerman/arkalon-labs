@@ -11,10 +11,8 @@ import {
   getAmountColor
 } from '@/lib/format'
 import { getCurrentEra } from '@/lib/eraThresholds'
-import {
-  useProgressionTier,
-} from '@/hooks/useProgressionTier'
-import TutorialHighlight from '@/components/tutorial/TutorialHighlight'
+import { useProgressionTier } from '@/hooks/useProgressionTier'
+import { useIsCompactViewport } from '@/hooks/useIsCompactViewport'
 import {
   getARCap,
   getCountedAR,
@@ -100,18 +98,6 @@ function ChallengeTargetHUD({
       )}
     </span>
   )
-}
-
-function useIsCompactViewport(): boolean {
-  const [compact, setCompact] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)')
-    const sync = () => setCompact(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
-  return compact
 }
 
 function AnimatedRPValue({
@@ -276,8 +262,7 @@ export default function RPBanner() {
   return (
     <div className="px-3 sm:px-4 py-1.5 sm:py-2.5 border-b border-(--border-default) bg-(--bg-surface)/95 backdrop-blur-md shrink-0 relative">
       {/* Main RP display */}
-      <TutorialHighlight targetId="rp-banner">
-        <div className="flex items-center gap-2 sm:gap-3 flex-nowrap relative min-h-8 sm:min-h-9">
+      <div className="flex items-center gap-2 sm:gap-3 flex-nowrap relative min-h-8 sm:min-h-9">
           <div
             onClick={() => initialized && setShowBreakdown((prev) => !prev)}
             onKeyDown={(e) => {
@@ -358,7 +343,6 @@ export default function RPBanner() {
             )}
           </div>
         </div>
-      </TutorialHighlight>
 
       {/* Era badge and secondary telemetry */}
       <div className="flex items-center gap-x-2 gap-y-1 mt-1 sm:mt-1.5 flex-wrap text-xs [@media(max-height:600px)]:hidden">
@@ -543,10 +527,13 @@ export default function RPBanner() {
                 Multipliers & Boosters
               </span>
               <div className="grid grid-cols-2 gap-1.5">
-                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex justify-between">
+                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex justify-between gap-1">
                   <span className="text-(--text-secondary)">Achievements:</span>
-                  <span className="font-bold text-(--status-success)">
-                    +{breakdown.achievementCount}%
+                  <span className="font-bold text-(--status-success) text-right">
+                    {breakdown.achievementMultiplier.toFixed(2)}x{' '}
+                    <span className="text-[10px] text-(--status-success)/75">
+                      (+{breakdown.achievementCount}%)
+                    </span>
                   </span>
                 </div>
                 <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex justify-between gap-1">

@@ -15,7 +15,6 @@ import {
 } from '@/app/stores/actions/challengeActions'
 import {
   startResearch,
-  overclockResearch,
   handleResearchCompletions
 } from '@/app/stores/actions/researchActions'
 import {
@@ -382,7 +381,7 @@ describe('store and challenges', () => {
     expect(s.stats.currentRunSeconds).toBe(0)
   })
 
-  it('runs the research lifecycle from start through overclock and auto-queue', () => {
+  it('runs the research lifecycle from start through completion, bypass and auto-queue', () => {
     seed({
       researchPoints: 10_000n,
       unlocks: { ...makeInitialState().unlocks, techMatrix: true }
@@ -391,11 +390,18 @@ describe('store and challenges', () => {
     let s = useGameStore.getState()
     expect(s.activeResearchSlots[0]).toEqual({
       nodeId: 'C1',
-      timerRemaining: 5
+      timerRemaining: 5,
+      totalDuration: 5
     })
     expect(s.researchPoints).toBe(9_900n)
 
-    overclockResearch(0)
+    useGameStore.setState((st) => ({
+      activeResearchSlots: [
+        { ...st.activeResearchSlots[0], timerRemaining: 0 },
+        ...st.activeResearchSlots.slice(1)
+      ]
+    }))
+    handleResearchCompletions(useGameStore.getState().activeResearchSlots)
     s = useGameStore.getState()
     expect(s.completedResearchNodes).toContain('C1')
     expect(s.activeResearchSlots[0].nodeId).toBeNull()
@@ -442,7 +448,8 @@ describe('store and challenges', () => {
     expect(s.researchQueue).toEqual([])
     expect(s.activeResearchSlots[0]).toEqual({
       nodeId: 'E1',
-      timerRemaining: 9.5
+      timerRemaining: 9.5,
+      totalDuration: 9.5
     })
     expect(s.researchPoints).toBe(9_700n)
   })
@@ -480,6 +487,8 @@ describe('store and challenges', () => {
 
     seed({
       lifetimePoints: 10n ** 85n,
+      completedResearchNodes: ['C1', 'R3', 'C_INF'],
+      infiniteResearchLevels: { C_INF: 5 },
       completedMegaprojects: ['chronos_array', 'omega_singularity_sphere'],
       chronalFractures: 12,
       osUpgrades: { ...makeInitialState().osUpgrades, the_automated_lab: 1 }
@@ -489,6 +498,8 @@ describe('store and challenges', () => {
     expect(s.omniSpars).toBe(10)
     expect(s.chronalFractures).toBe(0)
     expect(s.osUpgrades.the_automated_lab).toBe(1)
+    expect(s.completedResearchNodes).toEqual(['C1', 'R3'])
+    expect(s.infiniteResearchLevels).toEqual({})
     expect(s.stats.totalPrestigesTier3).toBe(1)
     expect(s.unlockedRelics).toContain(3)
     expect(s.cachedPointsPerSecond).toBe(0n)

@@ -10,24 +10,6 @@ export function getRelicRarity(id: number): RelicRarity {
   return 'common'
 }
 
-export type RelicSource =
-  | 'auto_awarded'
-  | 'anomaly_drop'
-  | 'prestige_reset'
-  | 'research_drop'
-  | 'offline_hours'
-  | 'anomaly_specific'
-  | 'purchase_ar'
-  | 'prestige_tier2'
-  | 'generator_count'
-  | 'generator_owned'
-  | 'operation_tier'
-  | 'research_time'
-  | 'prestige_specific'
-  | 'generator_milestone'
-  | 'point_milestone'
-  | 'purchase_os'
-
 export type RelicClass = 'computation' | 'energy' | 'reality' | 'arkalon'
 
 export const RELIC_CLASSES: Record<number, RelicClass> = {
@@ -56,8 +38,6 @@ export const RELIC_CLASSES: Record<number, RelicClass> = {
 export interface RelicDefinition {
   id: number // 1-20
   name: string
-  description: string
-  source: RelicSource
   sourceDescription: string
   baseDustCost: number // cost per upgrade level
   dustCostScaling: number // multiplier per level (1.08^level)
@@ -69,8 +49,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 1,
     name: "Arkalon's Left Eye",
-    description: "A crystallized fragment of Arkalon's visual cortex.",
-    source: 'auto_awarded',
     sourceDescription: 'Auto-awarded on Relic tab unlock.',
     baseDustCost: 10,
     dustCostScaling: 1.08,
@@ -80,9 +58,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 2,
     name: 'Fractured Chrono-Hourglass',
-    description:
-      'A shattered temporal measurement device leaking chronal energy.',
-    source: 'research_drop',
     sourceDescription: 'Complete 10 standard research nodes.',
     baseDustCost: 15,
     dustCostScaling: 1.08,
@@ -92,9 +67,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 3,
     name: 'Zero-Point Dynamo',
-    description:
-      'A self-sustaining energy core harvesting vacuum fluctuations.',
-    source: 'prestige_reset',
     sourceDescription: 'Singular Synthesis reset.',
     baseDustCost: 25,
     dustCostScaling: 1.08,
@@ -104,9 +76,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 4,
     name: 'Infinite Ledger',
-    description:
-      'A tome that records and reduces the cost of early generators.',
-    source: 'research_drop',
     sourceDescription:
       'Research project completion (1% drop, guaranteed by 25th node).',
     baseDustCost: 30,
@@ -117,9 +86,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 5,
     name: 'Entropic Anchor',
-    description:
-      'A device that slows entropy, maximizing offline accumulation.',
-    source: 'offline_hours',
     sourceDescription: '50 total hours offline progression.',
     baseDustCost: 40,
     dustCostScaling: 1.08,
@@ -130,8 +96,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 6,
     name: 'Quantum Die',
-    description: 'A probability manipulator that hastens anomaly emergence.',
-    source: 'anomaly_drop',
     sourceDescription: 'Experience 10 spatial anomalies.',
     baseDustCost: 50,
     dustCostScaling: 1.08,
@@ -141,9 +105,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 7,
     name: 'Sierpinski Gasket Node',
-    description:
-      'A fractal computation node amplifying recursive calculations.',
-    source: 'purchase_ar',
     sourceDescription: '50 AR spent.',
     baseDustCost: 75,
     dustCostScaling: 1.08,
@@ -153,9 +114,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 8,
     name: 'Tachyon Prism',
-    description:
-      'A faster-than-light lens that amplifies production exponents.',
-    source: 'prestige_tier2',
     sourceDescription: 'First Timeline Severance.',
     baseDustCost: 100,
     dustCostScaling: 1.08,
@@ -165,8 +123,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 9,
     name: 'Void Compass',
-    description: 'A navigation instrument tuned to Arkalon Resonance flows.',
-    source: 'anomaly_specific',
     sourceDescription:
       'Unstable Rifts (5%) or Void Depths (15%) scan (guaranteed by 8th expedition).',
     baseDustCost: 125,
@@ -177,8 +133,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 10,
     name: 'Singularity Lens',
-    description: 'A black-hole focusing array that amplifies reactor output.',
-    source: 'generator_owned',
     sourceDescription: '50 Singularity Reactors owned.',
     baseDustCost: 150,
     dustCostScaling: 1.08,
@@ -188,9 +142,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 11,
     name: 'Superrecursive Core',
-    description:
-      'A self-referential processor that shifts milestone thresholds.',
-    source: 'generator_milestone',
     sourceDescription: 'Purchasing 500th unit of any generator.',
     baseDustCost: 200,
     dustCostScaling: 1.08,
@@ -201,9 +152,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 12,
     name: 'Dyson Siphon',
-    description:
-      'A stellar energy collector that links harvesters to energy output.',
-    source: 'generator_owned',
     sourceDescription: '50 Stellar Harvesters owned.',
     baseDustCost: 250,
     dustCostScaling: 1.08,
@@ -214,8 +162,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 13,
     name: 'Matter-Data Bridge',
-    description: 'A cross-dimensional relay amplifying synergy coefficients.',
-    source: 'operation_tier',
     sourceDescription: 'Acquire 3 Anomalous Operation artifacts.',
     baseDustCost: 300,
     dustCostScaling: 1.08,
@@ -225,8 +171,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 14,
     name: 'Paradoxical Coil',
-    description: 'A temporal loop device that reduces technology costs.',
-    source: 'research_time',
     sourceDescription: 'Complete any research node requiring 24h+ study time.',
     baseDustCost: 400,
     dustCostScaling: 1.08,
@@ -236,8 +180,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 15,
     name: 'Planck Shell',
-    description: 'A quantum containment field accelerating Reality Engines.',
-    source: 'generator_owned',
     sourceDescription: '250 Reality Engines owned.',
     baseDustCost: 500,
     dustCostScaling: 1.08,
@@ -247,8 +189,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 16,
     name: "Arkalon's Monolith",
-    description: 'A monolithic data structure amplifying interface throughput.',
-    source: 'research_drop',
     sourceDescription: 'Arkalon Branch Tier 8 completion.',
     baseDustCost: 600,
     dustCostScaling: 1.08,
@@ -259,8 +199,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 17,
     name: 'Dark Core Extract',
-    description: 'A compressed dark matter fragment reducing synthesis costs.',
-    source: 'generator_owned',
     sourceDescription: '100 Dark Matter Synthesizers owned.',
     baseDustCost: 800,
     dustCostScaling: 1.08,
@@ -271,8 +209,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 18,
     name: 'Galactic Hub',
-    description: 'A galactic coordination node linking stellar infrastructure.',
-    source: 'purchase_os',
     sourceDescription: '10 OS spent.',
     baseDustCost: 1000,
     dustCostScaling: 1.08,
@@ -283,9 +219,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 19,
     name: 'Dimensional Map',
-    description:
-      'A multi-dimensional chart reducing Reality Branch research costs.',
-    source: 'point_milestone',
     sourceDescription: 'Reach 10^63 RP in a single run.',
     baseDustCost: 1200,
     dustCostScaling: 1.08,
@@ -295,8 +228,6 @@ export const RELICS: RelicDefinition[] = [
   {
     id: 20,
     name: 'Omega Catalyst',
-    description: 'An ultimate amplifier maximizing Void Compressor potential.',
-    source: 'generator_owned',
     sourceDescription: '10 Absolute Void Compressors owned.',
     baseDustCost: 1500,
     dustCostScaling: 1.08,

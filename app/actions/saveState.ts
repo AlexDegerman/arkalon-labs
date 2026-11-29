@@ -205,6 +205,7 @@ export async function saveState(payload: SavePayload): Promise<{
           completedNodes: save.completedResearchNodes ?? [],
           activeSlots: save.activeResearchSlots ?? [],
           queue: save.researchQueue ?? [],
+          timers: save.researchTimers ?? {},
           infiniteLevels: save.infiniteResearchLevels ?? {},
           o6BypassUsed: Boolean(save.o6BypassUsed)
         }),
@@ -231,7 +232,7 @@ export async function saveState(payload: SavePayload): Promise<{
           autoPrestigeTargetCF: save.autoPrestigeTargetCF ?? 10,
           autoPrestigeTargetOS: save.autoPrestigeTargetOS ?? 10,
           autoPrestigeWaitForHigher: save.autoPrestigeWaitForHigher ?? true,
-          autoPrestigeHoldForDyson: save.autoPrestigeHoldForDyson ?? true,
+          autoPrestigeHoldForDyson: save.autoPrestigeHoldForDyson ?? false,
           autoBuyOptimalReservePercent: save.autoBuyOptimalReservePercent ?? 25,
           autoRelicTargetLevel: save.autoRelicTargetLevel ?? 20,
           autoRelicDustReserve: save.autoRelicDustReserve ?? 25,

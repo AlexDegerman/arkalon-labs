@@ -43,7 +43,6 @@ export function buildProbe(): void {
         timerRemaining: 0,
         repairTimerRemaining: 0,
         subsystem: 'none',
-        veteranRank: 0,
         expeditionsCompleted: 0
       }
     ]
@@ -253,8 +252,7 @@ export function processProbeCompletions(): void {
         timerRemaining: 0,
         scanDuration: undefined,
         repairTimerRemaining: 0,
-        expeditionsCompleted: newExp,
-        veteranRank: newRankInfo.rank
+        expeditionsCompleted: newExp
       }
 
       if (newRankInfo.rank > oldRank) {

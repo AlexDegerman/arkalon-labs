@@ -1,8 +1,3 @@
-export interface DialogueLine {
-  triggerId: string
-  text: string
-}
-
 // All dialogue lines - single source of truth
 export const DIALOGUE_LIBRARY: Record<string, string> = {
   // 3-step streamlined onboarding
@@ -150,7 +145,7 @@ export const DIALOGUE_LIBRARY: Record<string, string> = {
   megaproject_chronos_array_complete:
     'Chronos Array operational. The spacetime lattice is stable. Timeline Severance is now possible.',
   megaproject_arkalon_matrix_mirror_complete:
-    'Matrix Mirror active. I will assist with research node acceleration during future resets.',
+    'Matrix Mirror active. Research processing efficiency is now permanently accelerated.',
   megaproject_omega_sphere_complete:
     'Omega Singularity Sphere stable. The final prestige tier is within reach.',
 

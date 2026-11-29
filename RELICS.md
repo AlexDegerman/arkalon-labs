@@ -9,7 +9,7 @@ Complete reference for all 20 Relics across five rarity tiers and four operation
 - **Unlock Gate:** Resolve your first Spatial Anomaly or complete Research Node **`O1` (Synaptic Resonance)** to bring the Relic Vault online and automatically receive **Relic 1 (Arkalon's Left Eye)** at Level 1.
 - **Persistent Progression:** Unlocked relics, upgrade levels, Loadout Presets, and Artifact Dust **never reset** on Tier I, Tier II, or Tier III Prestige. *(Tier II and Tier III resets empty your active sockets—use Presets to re-socket instantly.)*
 - **Active Sockets (`3 → 6`):** Starts with `3` active relic sockets, expanding by `+1` per **`SC11`** tier completed up to a maximum of `6` sockets.
-- **Swap Cooldown:** Unequipping a relic triggers a `60s` socket recalibration cooldown before another relic can occupy that slot. Purchasing CF **Relic Preservation** removes this cooldown completely (`0s` instant swaps).
+- **Instant Swaps:** Relics can be unequipped and re-socketed freely with no swap cooldown; purchasing CF **Relic Preservation** boosts all equipped relic effects by `+25%`.
 - **Loadout Presets:** Once `4` or more relics are unlocked, three memory banks (**P1: Speedrun**, **P2: Deep Idle**, **P3: Surge Hunter**) let you save and apply full socket configurations in one click.
 - **Upgrade Formula & Bulk Controls:** Each relic upgrades using Artifact Dust with cost `ceil(baseDustCost * 1.08^currentLevel)` up to **Level 100** (**Level 20** for Relic 20). Supports `+1`, `+10`, and `MAX` bulk upgrades.
 - **Deterministic Pity Protection:**

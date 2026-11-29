@@ -7,7 +7,6 @@ export interface PrestigeUpgradeDef<ID extends string = string> {
   description: string
   baseCost: number
   maxLevel: number
-  currency: 'ar' | 'cf' | 'os'
   costScaling?: number
   // Returns effect description at a given level
   effectAtLevel: (level: number) => string
@@ -21,7 +20,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
     baseCost: 2,
     maxLevel: 30,
     costScaling: 1.6,
-    currency: 'ar',
     effectAtLevel: (l) => `${Math.pow(1.35, l).toFixed(2)}x generator output`
   },
   {
@@ -30,7 +28,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
     description: '+5% anomaly spawn frequency per level.',
     baseCost: 6,
     maxLevel: 5,
-    currency: 'ar',
     effectAtLevel: (l) => `+${l * 5}% anomaly frequency`
   },
   {
@@ -40,7 +37,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
       'Start post-prestige with 1 second of your prior run peak RP/s as flat RP.',
     baseCost: 10,
     maxLevel: 1,
-    currency: 'ar',
     effectAtLevel: (l) =>
       l > 0 ? 'Start with 1s of peak RP/s' : 'Not purchased'
   },
@@ -50,7 +46,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
     description: '-3% research time per level (multiplicative).',
     baseCost: 10,
     maxLevel: 10,
-    currency: 'ar',
     effectAtLevel: (l) =>
       l > 0
         ? `-${((1 - Math.pow(0.97, l)) * 100).toFixed(1)}% research time`
@@ -63,7 +58,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
       'Start each Tier I prestige with 5 free units of Generators 1-3.',
     baseCost: 15,
     maxLevel: 1,
-    currency: 'ar',
     effectAtLevel: (l) => (l > 0 ? 'Start with 5x Gen 1-3' : 'Not purchased')
   },
   {
@@ -72,7 +66,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
     description: '+3 seconds to all anomaly durations per level.',
     baseCost: 15,
     maxLevel: 5,
-    currency: 'ar',
     effectAtLevel: (l) => `+${l * 3}s anomaly duration`
   },
   {
@@ -81,7 +74,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
     description: '+5% to all equipped relic effects per level.',
     baseCost: 20,
     maxLevel: 10,
-    currency: 'ar',
     effectAtLevel: (l) => `+${l * 5}% relic effects`
   },
   {
@@ -91,7 +83,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
       'Quantity milestones trigger 1 unit earlier per level (floor 10).',
     baseCost: 25,
     maxLevel: 5,
-    currency: 'ar',
     effectAtLevel: (l) =>
       l > 0 ? `Milestones ${l} unit(s) earlier` : 'Not purchased'
   },
@@ -102,7 +93,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
       'Automatically buys 1 unit of the cheapest affordable generator every 5 seconds.',
     baseCost: 75,
     maxLevel: 1,
-    currency: 'ar',
     effectAtLevel: (l) => (l > 0 ? 'Active' : 'Not purchased')
   },
   {
@@ -112,7 +102,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
       'Unlocks Study Queue, Smart Sort Presets, and auto-starts next queued node.',
     baseCost: 100,
     maxLevel: 1,
-    currency: 'ar',
     effectAtLevel: (l) => (l > 0 ? 'Active' : 'Not purchased')
   },
   {
@@ -122,7 +111,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
       '+10% global production per AR earned (spent AR counts; follows Harmonic Cap).',
     baseCost: 150,
     maxLevel: 1,
-    currency: 'ar',
     effectAtLevel: (l) =>
       l > 0 ? '+10% per AR earned (capped)' : 'Not purchased'
   },
@@ -132,7 +120,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
     description: 'Challenge RP targets reduced by 25%.',
     baseCost: 250,
     maxLevel: 1,
-    currency: 'ar',
     effectAtLevel: (l) => (l > 0 ? '-25% challenge targets' : 'Not purchased')
   },
   {
@@ -142,7 +129,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
     baseCost: 500,
     maxLevel: 20,
     costScaling: 2.0,
-    currency: 'ar',
     effectAtLevel: (l) => `${Math.pow(2, l).toLocaleString()}x global RP`
   },
   {
@@ -152,7 +138,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
     baseCost: 1_500,
     maxLevel: 10,
     costScaling: 3.0,
-    currency: 'ar',
     effectAtLevel: (l) => `AR cap: ${(500 + l * 500).toLocaleString()} AR`
   },
   {
@@ -162,7 +147,6 @@ export const AR_UPGRADES: PrestigeUpgradeDef<keyof ARUpgrades>[] = [
     baseCost: 25_000,
     maxLevel: 5,
     costScaling: 5.0,
-    currency: 'ar',
     effectAtLevel: (l) => `+${(l * 0.02).toFixed(2)} exponent`
   }
 ]
@@ -174,17 +158,17 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
     description: 'All research timers -25% permanently.',
     baseCost: 10,
     maxLevel: 1,
-    currency: 'cf',
     effectAtLevel: (l) => (l > 0 ? '-25% research time' : 'Not purchased')
   },
   {
     id: 'quantum_memory',
     label: 'Quantum Memory',
-    description: 'Retain 3 Tier-4 research nodes across Tier I prestiges.',
+    description:
+      'All research study times -20% and research RP costs -10% permanently.',
     baseCost: 25,
     maxLevel: 1,
-    currency: 'cf',
-    effectAtLevel: (l) => (l > 0 ? 'Retain 3 Tier-4 nodes' : 'Not purchased')
+    effectAtLevel: (l) =>
+      l > 0 ? '-20% study time & -10% RP cost' : 'Not purchased'
   },
   {
     id: 'resonance_amplification',
@@ -192,7 +176,6 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
     description: 'Future AR yields multiplied by 1.5 x CF held (min 1.5x).',
     baseCost: 15,
     maxLevel: 1,
-    currency: 'cf',
     effectAtLevel: (l) => (l > 0 ? 'AR yields x (1.5 x CF)' : 'Not purchased')
   },
   {
@@ -201,7 +184,6 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
     description: 'Auto-purchases affordable module upgrades.',
     baseCost: 50,
     maxLevel: 1,
-    currency: 'cf',
     effectAtLevel: (l) => (l > 0 ? 'Active' : 'Not purchased')
   },
   {
@@ -211,7 +193,6 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
       'Automatically buys the cheapest affordable unlocked Synthesizer every 5 seconds.',
     baseCost: 20,
     maxLevel: 1,
-    currency: 'cf',
     effectAtLevel: (l) => (l > 0 ? 'Active' : 'Not purchased')
   },
   {
@@ -221,7 +202,6 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
       'Automatically upgrades unlocked Relics using Dust up to your target level cap.',
     baseCost: 35,
     maxLevel: 1,
-    currency: 'cf',
     effectAtLevel: (l) => (l > 0 ? 'Active' : 'Not purchased')
   },
   {
@@ -230,7 +210,6 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
     description: '+5% base output to generators Tier 6+ per level.',
     baseCost: 20,
     maxLevel: 5,
-    currency: 'cf',
     effectAtLevel: (l) => `+${l * 5}% to Tier 6+ generators`
   },
   {
@@ -240,7 +219,6 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
       'Third parallel research slot (requires different branch from both).',
     baseCost: 40,
     maxLevel: 1,
-    currency: 'cf',
     effectAtLevel: (l) =>
       l > 0 ? '3 parallel research slots' : 'Not purchased'
   },
@@ -250,7 +228,6 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
     description: '+25% effectiveness to all equipped relics permanently.',
     baseCost: 30,
     maxLevel: 1,
-    currency: 'cf',
     effectAtLevel: (l) =>
       l > 0 ? '+25% equipped relic effects' : 'Not purchased'
   },
@@ -261,7 +238,6 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
       'Unlocks MAX ALL (M) equipment sweep and Upgrade All modules button.',
     baseCost: 30,
     maxLevel: 1,
-    currency: 'cf',
     effectAtLevel: (l) =>
       l > 0 ? 'MAX ALL & Bulk Modules active' : 'Not purchased'
   },
@@ -271,7 +247,6 @@ export const CF_UPGRADES: PrestigeUpgradeDef<keyof CFUpgrades>[] = [
     description: 'Megaproject construction costs -10% per level.',
     baseCost: 35,
     maxLevel: 3,
-    currency: 'cf',
     effectAtLevel: (l) => `-${l * 10}% megaproject costs`
   }
 ]
@@ -284,7 +259,6 @@ export const OS_UPGRADES: PrestigeUpgradeDef<keyof OSUpgrades>[] = [
       'Reduces cost growth factors by 0.05 across all generators (floor 1.01).',
     baseCost: 5,
     maxLevel: 1,
-    currency: 'os',
     effectAtLevel: (l) => (l > 0 ? '-0.05 all growth factors' : 'Not purchased')
   },
   {
@@ -294,7 +268,6 @@ export const OS_UPGRADES: PrestigeUpgradeDef<keyof OSUpgrades>[] = [
       '+0.15 + 0.08 * log10(1 + total OS earned) to production exponent (max +0.75).',
     baseCost: 10,
     maxLevel: 1,
-    currency: 'os',
     effectAtLevel: (l) =>
       l > 0 ? 'Logarithmic OS exponent (cap +0.75)' : 'Not purchased'
   },
@@ -304,7 +277,6 @@ export const OS_UPGRADES: PrestigeUpgradeDef<keyof OSUpgrades>[] = [
     description: 'Auto-execute Tier I prestiges when target is reached.',
     baseCost: 8,
     maxLevel: 1,
-    currency: 'os',
     effectAtLevel: (l) => (l > 0 ? 'Auto Tier I prestige' : 'Not purchased')
   },
   {
@@ -313,7 +285,6 @@ export const OS_UPGRADES: PrestigeUpgradeDef<keyof OSUpgrades>[] = [
     description: 'Auto-execute Tier II prestiges (requires The Automated Lab).',
     baseCost: 20,
     maxLevel: 1,
-    currency: 'os',
     effectAtLevel: (l) => (l > 0 ? 'Auto Tier II prestige' : 'Not purchased')
   },
   {
@@ -323,7 +294,6 @@ export const OS_UPGRADES: PrestigeUpgradeDef<keyof OSUpgrades>[] = [
       'Automatically initiates and maintains Arkalon Dyson Swarm construction.',
     baseCost: 12,
     maxLevel: 1,
-    currency: 'os',
     effectAtLevel: (l) => (l > 0 ? 'Auto Dyson Swarm' : 'Not purchased')
   },
   {
@@ -333,7 +303,6 @@ export const OS_UPGRADES: PrestigeUpgradeDef<keyof OSUpgrades>[] = [
       'Auto-executes Tier III prestiges (requires Automated Timeline Severance).',
     baseCost: 30,
     maxLevel: 1,
-    currency: 'os',
     effectAtLevel: (l) => (l > 0 ? 'Auto Tier III prestige' : 'Not purchased')
   }
 ]

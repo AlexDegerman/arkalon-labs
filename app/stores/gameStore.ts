@@ -13,7 +13,6 @@ import type {
   TutorialState,
   SettingsState
 } from '@/types/game'
-import type { FeatureKey } from '@/lib/featureRegistry'
 import { STARTING_RP, RELIC_SLOT_COUNT_BASE } from '@/constants/game'
 import { recalculatePPS, computeProductionShares } from '@/lib/productionEngine'
 
@@ -115,7 +114,6 @@ const DEFAULT_STATS: StatsState = {
   totalPrestigesTier1: 0,
   totalPrestigesTier2: 0,
   totalPrestigesTier3: 0,
-  totalResearchNodesCompleted: 0,
   peakRPPerSec: 0n,
   peakLifetimePoints: 0n,
   allTimePoints: STARTING_RP,
@@ -164,6 +162,7 @@ export function makeInitialState(): GameState {
     completedResearchNodes: [],
     activeResearchSlots: makeDefaultResearchSlots(),
     researchQueue: [],
+    researchTimers: {},
     infiniteResearchLevels: {},
     o6BypassUsed: false,
 
@@ -237,8 +236,6 @@ export function makeInitialState(): GameState {
 export type GameStore = GameState & {
   _initialized: boolean
   setInitialized: (v: boolean) => void
-  setUnlock: (key: FeatureKey, value: boolean) => void
-  setCachedPPS: (pps: bigint) => void
   // Triggers a full PPS recalculation and updates cachedPointsPerSecond
   recalcPPS: () => void
   applyState: (partial: Partial<GameState>) => void
@@ -249,11 +246,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   _initialized: false,
 
   setInitialized: (v) => set({ _initialized: v }),
-
-  setUnlock: (key, value) =>
-    set((s) => ({ unlocks: { ...s.unlocks, [key]: value } })),
-
-  setCachedPPS: (pps) => set({ cachedPointsPerSecond: pps }),
 
   recalcPPS: () => {
     // This must never be called from inside the 100ms tick loop.

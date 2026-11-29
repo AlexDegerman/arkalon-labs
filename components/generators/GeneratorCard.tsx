@@ -275,7 +275,10 @@ function GeneratorCard({ generatorIndex, bulkAmount }: Props) {
           >
             #{String(generatorIndex + 1).padStart(2, '0')}
           </span>
-          <span className="text-xs sm:text-sm font-bold text-(--text-primary) truncate">
+          <span
+            title={def.description}
+            className="text-xs sm:text-sm font-bold text-(--text-primary) truncate"
+          >
             {def.name}
           </span>
           {quantity > 0n && (

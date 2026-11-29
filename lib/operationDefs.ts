@@ -3,7 +3,6 @@
 export interface OperationArtifactDefinition {
   id: string
   name: string
-  description: string
   cost: number // Operation Points
   effect: string
 }
@@ -13,37 +12,30 @@ export interface OperationCycleDefinition {
   name: string
   anomalyType: string // operation anomaly type ID
   visual: string // visual description for UI
-  durationDays: number
 }
 
 export const OPERATION_ARTIFACTS: OperationArtifactDefinition[] = [
   {
     id: 'empirical_compass',
     name: 'Empirical Compass',
-    description:
-      'A navigation artifact that accelerates Reality Branch research.',
     cost: 500,
     effect: '-10% Reality Branch study time permanently'
   },
   {
     id: 'chronos_loom',
     name: 'Chronos Loom',
-    description: 'A temporal weaving device that extends offline accumulation.',
     cost: 1500,
     effect: 'Offline window max 8h → 12h'
   },
   {
     id: 'anomalous_lens',
     name: 'Anomalous Lens',
-    description: 'A reality-warping optic that increases anomaly frequency.',
     cost: 3000,
     effect: '+10% anomaly spawn frequency'
   },
   {
     id: 'arkalon_core_synapse',
     name: 'Arkalon Core Synapse',
-    description:
-      'A direct neural link amplifying computation-class production.',
     cost: 5000,
     effect: '1.15x computation-class production permanently'
   }
@@ -60,29 +52,25 @@ export const OPERATION_CYCLES: OperationCycleDefinition[] = [
     cycleNumber: 1,
     name: 'Chrono-Freeze Flux',
     anomalyType: 'operation_chrono_freeze',
-    visual: 'Ice-blue neon border fractures',
-    durationDays: 90
+    visual: 'Ice-blue neon border fractures'
   },
   {
     cycleNumber: 2,
     name: 'Solar Flare Overload',
     anomalyType: 'operation_solar_flare',
-    visual: 'Arkalon sphere glows gold',
-    durationDays: 90
+    visual: 'Arkalon sphere glows gold'
   },
   {
     cycleNumber: 3,
     name: 'Gravity Sink Collapse',
     anomalyType: 'operation_gravity_sink',
-    visual: 'Violet gravity rings contract',
-    durationDays: 90
+    visual: 'Violet gravity rings contract'
   },
   {
     cycleNumber: 4,
     name: 'Matrix Inversion',
     anomalyType: 'operation_matrix_inversion',
-    visual: 'Matrix binary code streams',
-    durationDays: 90
+    visual: 'Matrix binary code streams'
   }
 ]
 

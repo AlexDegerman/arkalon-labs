@@ -77,7 +77,6 @@ function probe(overrides: Partial<ProbeState> = {}): ProbeState {
     timerRemaining: 0,
     repairTimerRemaining: 0,
     subsystem: 'none',
-    veteranRank: 0,
     expeditionsCompleted: 0,
     ...overrides
   }
@@ -426,7 +425,6 @@ describe('offlineCalc', () => {
     expect(scanned?.status).toBe('idle')
     expect(scanned?.zone).toBeNull()
     expect(scanned?.expeditionsCompleted).toBe(1)
-    expect(scanned?.veteranRank).toBe(1)
 
     const unfinished = run(
       stateWith({
@@ -508,7 +506,6 @@ describe('offlineCalc', () => {
 
     const payload = run(state, 1000, 1)
     expect(payload.ec3CollapseTriggered).toBe(true)
-    expect(payload.ec3CollapseCount).toBe(3)
     expect(payload.ec3PostCollapseRunSeconds).toBe(200)
     expect(payload.ec3FinalPrestigeTimeMs).toBe(NOW - 200_000)
     expect(payload.rpEarned).toBe(200n)

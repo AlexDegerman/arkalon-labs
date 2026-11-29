@@ -29,12 +29,13 @@ export interface OfflineProgressPayload {
     completedResearchNodes: string[]
     activeResearchSlots: import('@/types/game').ResearchSlotState[]
     researchQueue: string[]
+    researchTimers?: Record<string, number>
+    o6BypassUsed?: boolean
     researchPointsAfterSpend: bigint
     newlyCompletedCount: number
   }
   cachedProbeResult?: {
     probes: import('@/types/game').ProbeState[]
-    dustEarned: number
     newRelics: number[]
     relic9PityGain: number
   }
@@ -47,7 +48,6 @@ export interface OfflineProgressPayload {
     timeToNextAnomalyCheck: number
   }
   ec3CollapseTriggered?: boolean
-  ec3CollapseCount?: number
   ec3FinalPrestigeTimeMs?: number
   ec3PostCollapseRunSeconds?: number
   anomaliesResolvedCount?: number

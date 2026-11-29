@@ -122,6 +122,14 @@ export default function StatsWorkspace() {
             />
           )}
         <StatRow
+          label="All-Time RP"
+          value={fmt(stats.allTimePoints ?? lifetimePoints)}
+          valueClass={
+            getAmountColor(stats.allTimePoints ?? lifetimePoints) ||
+            'text-(--text-accent)'
+          }
+        />
+        <StatRow
           label="RP/sec"
           value={fmtRate(pps)}
           valueClass={getAmountColor(pps) || 'text-(--text-accent)'}
@@ -159,6 +167,10 @@ export default function StatsWorkspace() {
         <StatRow
           label="Total Generators"
           value={totalGenerators.toLocaleString()}
+        />
+        <StatRow
+          label="All-Time Dust"
+          value={fmt(BigInt(Math.floor(stats.allTimeDust ?? 0)))}
         />
         <StatRow
           label="Research Nodes"

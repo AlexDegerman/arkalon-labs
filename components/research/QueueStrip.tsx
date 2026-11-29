@@ -100,12 +100,14 @@ export default function QueueStrip() {
             if (!node) return null
             const storeSnap = useGameStore.getState()
             const cost = getNodeCost(nodeId, storeSnap)
+            const isPrepaid = storeSnap.researchTimers?.[nodeId] !== undefined
+            const effectiveCost = isPrepaid ? 0n : cost
             const prereqReady = isNodeAvailable(nodeId, storeSnap)
             const branchBusy = activeBranches.has(node.branch)
             const canStartNow =
-              hasEmptySlot && !branchBusy && prereqReady && rp >= cost
+              hasEmptySlot && !branchBusy && prereqReady && rp >= effectiveCost
 
-            let statusLabel = 'Ready'
+            let statusLabel = isPrepaid ? 'Prepaid' : 'Ready'
             let statusCls =
               'border-(--status-success)/40 bg-(--status-success)/10 text-(--status-success)'
             if (!hasEmptySlot) {
@@ -118,8 +120,8 @@ export default function QueueStrip() {
             } else if (!prereqReady) {
               statusLabel = 'Prereq pending'
               statusCls = 'border-amber-400/40 bg-amber-400/10 text-amber-300'
-            } else if (rp < cost) {
-              statusLabel = `Needs ${formatPointsShort(cost)} RP`
+            } else if (rp < effectiveCost) {
+              statusLabel = `Needs ${formatPointsShort(effectiveCost)} RP`
               statusCls = 'border-rose-400/40 bg-rose-400/10 text-rose-300'
             }
 

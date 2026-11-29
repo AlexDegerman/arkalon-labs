@@ -85,7 +85,6 @@ function richState(): GameState {
         scanDuration: 3600,
         repairTimerRemaining: 0,
         subsystem: 'thrusters',
-        veteranRank: 2,
         expeditionsCompleted: 3
       }
     ],
@@ -196,7 +195,7 @@ describe('saveGame', () => {
     expect(restored.lastSavedTime).toBe(raw.lastSavedTime)
   })
 
-  it('round-trips base64 exports, trims whitespace and supports legacy decoding', () => {
+  it('round-trips base64 exports and trims whitespace', () => {
     const state = richState()
     const encoded = exportSave(state)
     const imported = importSave(encoded)
@@ -212,24 +211,6 @@ describe('saveGame', () => {
 
     const padded = importSave(`  \n${encoded}\t `)
     expect(padded?.researchPoints).toBe(10n ** 162n)
-
-    const legacyJson = JSON.stringify(serialiseState(state))
-    const legacyEncoded = btoa(unescape(encodeURIComponent(legacyJson)))
-    const legacyImport = importSave(legacyEncoded)
-    expect(legacyImport?.tutorial.tutorialHighlightTarget).toBe('Ω-matrix')
-    expect(legacyImport?.researchPoints).toBe(10n ** 162n)
-
-    vi.stubGlobal(
-      'TextDecoder',
-      class {
-        decode(): string {
-          throw new Error('decoder unavailable')
-        }
-      }
-    )
-    const fallbackImport = importSave(encoded)
-    expect(fallbackImport?.researchPoints).toBe(10n ** 162n)
-    expect(fallbackImport?.tutorial.tutorialHighlightTarget).toBe('Ω-matrix')
   })
 
   it('rejects malformed and structurally invalid imports', () => {
@@ -266,46 +247,31 @@ describe('saveGame', () => {
     expect(importSave(encodeJson(rawSave()))).not.toBeNull()
   })
 
-  it('migrates v1 saves and clears orphaned challenge state', () => {
-    const withSavedAt = deserialiseState({
-      version: 1,
-      savedAt: 12_345,
-      researchPoints: '35',
-      lifetimePoints: '35',
-      generators: []
-    })
-    expect(withSavedAt.lastSavedTime).toBe(12_345)
-
-    const orphaned = deserialiseState({
-      version: 1,
-      researchPoints: '35',
-      lifetimePoints: '35',
-      generators: [],
-      activeChallengeId: 'SC1',
-      preChallengeSnapshot: null
-    })
+  it('clears orphaned challenge state on load', () => {
+    const orphaned = deserialiseState(
+      rawSave({
+        activeChallengeId: 'SC1',
+        preChallengeSnapshot: null
+      })
+    )
     expect(orphaned.activeChallengeId).toBeNull()
     expect(orphaned.activeChallengeRestrictions).toBeNull()
 
-    const corruptSnapshot = deserialiseState({
-      version: 1,
-      researchPoints: '35',
-      lifetimePoints: '35',
-      generators: [],
-      activeChallengeId: 'SC1',
-      preChallengeSnapshot: 'corrupt'
-    })
+    const corruptSnapshot = deserialiseState(
+      rawSave({
+        activeChallengeId: 'SC1',
+        preChallengeSnapshot: 'corrupt'
+      })
+    )
     expect(corruptSnapshot.activeChallengeId).toBeNull()
     expect(corruptSnapshot.activeChallengeRestrictions).toBeNull()
 
-    const validChallenge = deserialiseState({
-      version: 1,
-      researchPoints: '35',
-      lifetimePoints: '35',
-      generators: [],
-      activeChallengeId: 'SC1',
-      preChallengeSnapshot: snapshot()
-    })
+    const validChallenge = deserialiseState(
+      rawSave({
+        activeChallengeId: 'SC1',
+        preChallengeSnapshot: snapshot()
+      })
+    )
     expect(validChallenge.activeChallengeId).toBe('SC1')
     expect(validChallenge.activeChallengeRestrictions?.maxGeneratorTier).toBe(3)
 
@@ -398,7 +364,7 @@ describe('saveGame', () => {
     ])
   })
 
-  it('sanitizes probe status, zone, timers and veteran rank', () => {
+  it('sanitizes probe status, zone and timers', () => {
     const restored = deserialiseState(
       rawSave({
         probes: [
@@ -409,15 +375,13 @@ describe('saveGame', () => {
             status: 'scanning',
             zone: 'void',
             timerRemaining: -50,
-            veteranRank: 9,
             subsystem: 'warp'
           },
           {
             id: 4,
             status: 'repairing',
             zone: 'safe',
-            repairTimerRemaining: -10,
-            veteranRank: -3
+            repairTimerRemaining: -10
           },
           null
         ]
@@ -433,12 +397,10 @@ describe('saveGame', () => {
     expect(restored.probes[2].status).toBe('scanning')
     expect(restored.probes[2].zone).toBe('void')
     expect(restored.probes[2].timerRemaining).toBe(0)
-    expect(restored.probes[2].veteranRank).toBe(5)
     expect(restored.probes[2].subsystem).toBe('none')
     expect(restored.probes[3].status).toBe('repairing')
     expect(restored.probes[3].zone).toBeNull()
     expect(restored.probes[3].repairTimerRemaining).toBe(0)
-    expect(restored.probes[3].veteranRank).toBe(0)
 
     const zeroId = deserialiseState(
       rawSave({ probes: [{ id: 0, status: 'idle' }] })

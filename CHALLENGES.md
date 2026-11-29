@@ -22,7 +22,7 @@ Complete reference for all 24 multi-tier Facility Challenges (`SC1–SC12`, `AC1
 | ID | Name | Tiers | Tier 1 Target | Active Constraints | Permanent Reward |
 | :---: | :--- | :---: | :--- | :--- | :--- |
 | `SC1` | **Manual Labor** | `3` | `1.00 Million` (`10⁶`) | No generators above Tier 3. | `2x` base output to Tiers 1–3 (compounding) & `+5%` global RP per tier. |
-| `SC2` | **Blind Research** | `3` | `5.00 Million` (`5×10⁶`) | Research disabled. | Tier-1 research nodes complete instantly (`0s`) & `+10%` global RP per tier. |
+| `SC2` | **Blind Research** | `3` | `5.00 Million` (`5×10⁶`) | Research disabled. | Tier-1 nodes instant (`0s` in Challenges), `-10%` all study times & `+10%` global RP per tier. |
 | `SC3` | **Silence Protocol** | `3` | `10.00 Million` (`10⁷`) | Arkalon Branch research locked. | `+15%` Arkalon Branch research speed per tier. |
 | `SC4` | **Isolation Chamber** | `3` | `20.00 Million` (`2×10⁷`) | No generator modules allowed. | Module upgrade costs reduced by `10%` per tier. |
 | `SC5` | **Stable Reality** | `3` | `50.00 Million` (`5×10⁷`) | No anomalies spawn. | `+10%` anomaly buff power & `+3s` anomaly duration per tier. |

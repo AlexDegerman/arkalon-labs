@@ -57,7 +57,6 @@ function idleProbe(): ProbeState {
     timerRemaining: 0,
     repairTimerRemaining: 0,
     subsystem: 'none',
-    veteranRank: 0,
     expeditionsCompleted: 0
   }
 }

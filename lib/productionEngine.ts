@@ -391,7 +391,6 @@ function computeGeneratorOutput(
     baseOutput = multiplyBigIntByFloat(baseOutput, 3 * buffScale)
   }
 
-  // Challenge: generator production multiplier (e.g. AC1 = 0.1)
   const prodMult =
     state.activeChallengeRestrictions?.generatorProductionMultiplier ?? 1
   if (prodMult !== 1) {
@@ -435,14 +434,6 @@ function computeGeneratorOutput(
   }
 
   return baseOutput
-}
-
-  // Per-generator tech multiplier - delegates to researchEffects.ts
-function computeTechMultiplierForGenerator(
-  generatorIndex: number,
-  state: GameState
-): number {
-  return getTechMultiplierForGenerator(generatorIndex, state)
 }
 
 export function getARCap(state: GameState): number {
@@ -561,7 +552,7 @@ export function recalculatePPS(state: GameState): bigint {
   const sc8Tiers = state.challengeRecords['SC8']?.completedTiers ?? 0
 
   for (let i = 0; i < 20; i++) {
-    const techMult = computeTechMultiplierForGenerator(i, state)
+    const techMult = getTechMultiplierForGenerator(i, state)
     const output = computeGeneratorOutput(
       i,
       state,
@@ -945,13 +936,11 @@ export function getExponentSources(
 export interface ProductionBreakdown {
   finalPPS: bigint
   isSoftcapped: boolean
-  baseTotalMilliRP: bigint
   achievementCount: number
   achievementMultiplier: number
   arMultiplier: number
   arCounted: number
   arCap: number
-  arMemory: number
   relicMultiplier: number
   activeRelicCount: number
   primingMultiplier: number
@@ -975,7 +964,7 @@ export function getProductionBreakdown(state: GameState): ProductionBreakdown {
   const generatorOutputs: Array<{ name: string; outputMilliRP: bigint }> = []
 
   for (let i = 0; i < 20; i++) {
-    const techMult = computeTechMultiplierForGenerator(i, state)
+    const techMult = getTechMultiplierForGenerator(i, state)
     const out = computeGeneratorOutput(
       i,
       state,
@@ -1053,13 +1042,11 @@ export function getProductionBreakdown(state: GameState): ProductionBreakdown {
   return {
     finalPPS: state.cachedPointsPerSecond,
     isSoftcapped: state.cachedPointsPerSecond >= 10n ** 308n,
-    baseTotalMilliRP: baseTotal,
     achievementCount,
     achievementMultiplier,
     arMultiplier: computeARBonus(state),
     arCounted: getCountedAR(state),
     arCap: getARCap(state),
-    arMemory: state.resonanceMemoryAR ?? 0,
     relicMultiplier: (() => {
       let baseWithoutRelics = 0n
       let baseWithRelics = 0n
@@ -1112,7 +1099,7 @@ export function computeProductionShares(state: GameState): number[] {
   let totalMilli = 0n
 
   for (let i = 0; i < 20; i++) {
-    const techMult = computeTechMultiplierForGenerator(i, state)
+    const techMult = getTechMultiplierForGenerator(i, state)
     const out = computeGeneratorOutput(
       i,
       state,

@@ -11,8 +11,6 @@ export function useBGM() {
   const context = useMusicStore((s) => s.context)
   const trackId = useMusicStore((s) => s.trackId)
   const advanceTrack = useMusicStore((s) => s.advanceTrack)
-  const setIsPlaying = useMusicStore((s) => s.setIsPlaying)
-  const setIsCrossfading = useMusicStore((s) => s.setIsCrossfading)
   const track =
     BGM_TRACKS[context].find((t) => t.id === trackId) ?? BGM_TRACKS[context][0]
   const musicEnabled = useUIStore((s) => s.musicEnabled)
@@ -82,7 +80,6 @@ export function useBGM() {
   useEffect(() => {
     if (!musicEnabled) {
       stopCurrent(false)
-      setIsPlaying(false)
       return
     }
     const src = track.src
@@ -91,7 +88,6 @@ export function useBGM() {
     if (prev && !prev.paused && prev.src.includes(src)) {
       return
     }
-    setIsCrossfading(true)
     const audio = new Audio(src)
     audio.loop = track.loop
     audio.volume = 0
@@ -109,7 +105,6 @@ export function useBGM() {
           audio.currentTime = 0
           return
         }
-        setIsPlaying(true)
         // Fade in
         if (fadeInRef.current) clearInterval(fadeInRef.current)
         fadeInRef.current = setInterval(() => {
@@ -123,13 +118,11 @@ export function useBGM() {
               clearInterval(fadeInRef.current)
               fadeInRef.current = null
             }
-            setIsCrossfading(false)
           }
         }, CROSSFADE_DURATION_MS / CROSSFADE_STEPS)
       })
       .catch(() => {
         // Autoplay blocked - wait for user interaction
-        if (!cancelled) setIsCrossfading(false)
       })
     return () => {
       cancelled = true
@@ -143,14 +136,7 @@ export function useBGM() {
         currentAudioRef.current = null
       }
     }
-  }, [
-    track,
-    musicEnabled,
-    advanceTrack,
-    stopCurrent,
-    setIsPlaying,
-    setIsCrossfading
-  ])
+  }, [track, musicEnabled, advanceTrack, stopCurrent])
 
   useEffect(() => {
     return () => {

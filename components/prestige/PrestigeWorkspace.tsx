@@ -387,7 +387,7 @@ export default function PrestigeWorkspace() {
               </div>
             )}
             <p className="text-[10px] font-mono text-(--text-secondary)/80 leading-snug pt-1 border-t border-(--border-default)/40">
-              Resets RP, generators & research · Keeps modules, synthesizers, AR
+              Resets RP & generators · Keeps research, modules, synthesizers, AR
               perks, relics & achievements.
             </p>
           </div>
@@ -474,9 +474,9 @@ export default function PrestigeWorkspace() {
               </span>
             </div>
             <p className="text-[10px] font-mono text-(--text-secondary)/80 leading-snug pt-1 border-t border-(--border-default)/40">
-              Resets Tier I run, synthesizers, AR balance, research & empties
-              relic sockets · Keeps AR/CF perks, Resonance Memory, megaprojects
-              & unlocked relics.
+              Resets Tier I run, synthesizers, AR balance, infinite research &
+              empties relic sockets · Keeps standard research, AR/CF perks,
+              Resonance Memory, megaprojects & unlocked relics.
             </p>
           </div>
 
@@ -558,8 +558,8 @@ export default function PrestigeWorkspace() {
             </div>
             <p className="text-[10px] font-mono text-(--text-secondary)/80 leading-snug pt-1 border-t border-(--border-default)/40">
               Resets Tier I/II, CF balance, economic AR/CF perks & empties relic
-              sockets · Keeps QoL automation, OS perks, Resonance Memory, relics
-              & achievements.
+              sockets · Keeps standard research, QoL automation, OS perks,
+              Resonance Memory, relics & achievements.
             </p>
           </div>
 

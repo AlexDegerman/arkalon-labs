@@ -225,7 +225,7 @@ export function checkUnlocks(state: GameState): void {
     useUIStore.getState().markTabUnseen(unlockedTab)
   }
 
-  handleUnlockSideEffects(nextKey, state)
+  handleUnlockSideEffects(nextKey)
 
   if (!alertedThisSession.has(nextKey)) {
     alertedThisSession.add(nextKey)
@@ -251,7 +251,7 @@ export function checkUnlocks(state: GameState): void {
 }
 
 // Side effects triggered when a specific feature first unlocks
-function handleUnlockSideEffects(key: FeatureKey, _state: GameState): void {
+function handleUnlockSideEffects(key: FeatureKey): void {
   if (key !== 'achievements' && key !== 'prestige' && key !== 'relics') {
     dispatchFeatureUnlock(key)
   }

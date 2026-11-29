@@ -13,7 +13,7 @@ import {
 import { getRelicARBonus } from '@/lib/relicEffects'
 import { makeInitialState } from '@/app/stores/gameStore'
 import { getRelicSlotCount } from './relicDefs'
-import { getActiveSlotCount } from './researchNodes'
+import { getActiveSlotCount, getResearchQueueMax } from './researchNodes'
 import { getCountedAR } from './productionEngine'
 import { bigIntLog10 } from './format'
 
@@ -118,9 +118,8 @@ export function canPrestigeTier3(state: GameState): boolean {
 
 // Builds the post-Tier-I reset state
 // Retains: achievements, modules, AR upgrades, relics, stats, settings,
-//          challenge records, unlocks, automation
-// Resets: RP, generators, completed standard research nodes,
-//         active research timers, anomaly state, megaproject progress
+//          challenge records, unlocks, automation, research
+// Resets: RP, generators, anomaly state, megaproject progress
 export function buildTier1ResetState(
   state: GameState,
   arGained: number,
@@ -169,53 +168,24 @@ export function buildTier1ResetState(
     startingRP = initial.researchPoints + peakPPS
   }
 
-  // CF Quantum Memory: retain up to 3 Tier-4 research nodes
-  let retainedResearch: string[] = []
-  if (!forChallenge && state.cfUpgrades.quantum_memory > 0) {
-    const tier4Nodes = state.completedResearchNodes.filter((id) => {
-      const tier = parseInt(id.replace(/[^0-9]/g, '') || '0')
-      return tier === 4
-    })
-    retainedResearch = tier4Nodes.slice(0, 3)
-  }
+  const completedResearchNodes = forChallenge
+    ? []
+    : [...state.completedResearchNodes]
 
-  if (
-    !forChallenge &&
-    state.completedMegaprojects.includes('arkalon_matrix_mirror')
-  ) {
-    const tier1And2Nodes = ['C1', 'C2', 'E1', 'E2', 'R1', 'R2', 'O1', 'O2']
-    for (const id of tier1And2Nodes) {
-      if (!retainedResearch.includes(id)) {
-        retainedResearch.push(id)
-      }
-    }
-  }
-
-  if (
-    !forChallenge &&
-    state.completedResearchNodes.includes('R5') &&
-    !retainedResearch.includes('R5')
-  ) {
-    retainedResearch.push('R5')
-  }
-  if (
-    !forChallenge &&
-    state.completedResearchNodes.includes('R7') &&
-    !retainedResearch.includes('R7')
-  ) {
-    retainedResearch.push('R7')
-  }
-
-  // Determine research slot count post-reset based on retained nodes
-  const simulatedState = {
-    ...state,
-    completedResearchNodes: retainedResearch
-  }
-  const slotCount = getActiveSlotCount(simulatedState)
-  const researchSlots = Array.from({ length: slotCount }, () => ({
-    nodeId: null as string | null,
-    timerRemaining: 0
-  }))
+  const researchSlots = forChallenge
+    ? Array.from(
+        {
+          length: getActiveSlotCount({
+            ...state,
+            completedResearchNodes: []
+          })
+        },
+        () => ({
+          nodeId: null as string | null,
+          timerRemaining: 0
+        })
+      )
+    : state.activeResearchSlots.map((s) => ({ ...s }))
 
   return {
     // Reset currencies
@@ -232,11 +202,12 @@ export function buildTier1ResetState(
         ? initial.synthesizers
         : [...(state.synthesizers ?? initial.synthesizers)],
 
-    // Reset research
-    completedResearchNodes: retainedResearch,
+    // Research persists across prestiges; challenges start with a clean slate
+    completedResearchNodes,
     activeResearchSlots: researchSlots,
-    researchQueue: [],
-    o6BypassUsed: false,
+    researchQueue: forChallenge ? [] : [...state.researchQueue],
+    researchTimers: forChallenge ? {} : { ...(state.researchTimers ?? {}) },
+    o6BypassUsed: forChallenge ? false : state.o6BypassUsed,
     ...(forChallenge && !preserveChallengeRunAssets
       ? { infiniteResearchLevels: {} }
       : {}),
@@ -262,7 +233,7 @@ export function buildTier1ResetState(
 }
 
 // Builds the post-Tier-II reset state
-// Resets Tier I state plus AR balance, synthesizers, relic sockets, and research
+// Resets Tier I state plus AR balance, synthesizers, relic sockets, and infinite research
 export function buildTier2ResetState(
   state: GameState,
   cfGained: number
@@ -273,15 +244,9 @@ export function buildTier2ResetState(
     getCountedAR(state)
   )
   const slotCount = getRelicSlotCount(state)
-  const postResetNodes = state.completedMegaprojects.includes(
-    'arkalon_matrix_mirror'
+  const standardCompleted = state.completedResearchNodes.filter(
+    (id) => !id.endsWith('_INF')
   )
-    ? ['C1', 'C2', 'E1', 'E2', 'R1', 'R2', 'O1', 'O2']
-    : []
-  const researchSlotCount = getActiveSlotCount({
-    ...state,
-    completedResearchNodes: postResetNodes
-  })
 
   return {
     ...tier1Reset,
@@ -296,16 +261,9 @@ export function buildTier2ResetState(
     // Award CF
     chronalFractures: state.chronalFractures + cfGained,
 
-    // Reset all completed research (no quantum memory protection across Tier II)
-    completedResearchNodes: state.completedMegaprojects.includes(
-      'arkalon_matrix_mirror'
-    )
-      ? ['C1', 'C2', 'E1', 'E2', 'R1', 'R2', 'O1', 'O2']
-      : [],
-    activeResearchSlots: Array.from({ length: researchSlotCount }, () => ({
-      nodeId: null as string | null,
-      timerRemaining: 0
-    })),
+    // Keep standard research (C1-O10), active timers, and queue; reset infinite research & O6 charge
+    completedResearchNodes: standardCompleted,
+    o6BypassUsed: false,
     infiniteResearchLevels: {},
 
     // Reset relic slots but keep unlocked relics and levels
@@ -327,6 +285,38 @@ export function buildTier3ResetState(
     getCountedAR(state)
   )
 
+  const postTier3CF = {
+    ...makeInitialState().cfUpgrades,
+    bulk_procurement: state.cfUpgrades.bulk_procurement,
+    auto_module_buyer: state.cfUpgrades.auto_module_buyer,
+    auto_buy_synthesizers: state.cfUpgrades.auto_buy_synthesizers,
+    auto_upgrade_relics: state.cfUpgrades.auto_upgrade_relics
+  }
+  const postSlotCount = getActiveSlotCount({
+    ...state,
+    completedResearchNodes: tier2Reset.completedResearchNodes ?? [],
+    cfUpgrades: postTier3CF
+  })
+  const keptSlots = state.activeResearchSlots
+    .slice(0, postSlotCount)
+    .map((s) => ({ ...s }))
+  const overflowSlots = state.activeResearchSlots
+    .slice(postSlotCount)
+    .filter((s): s is typeof s & { nodeId: string } =>
+      Boolean(s.nodeId && s.nodeId !== '__CALIBRATION__')
+    )
+  const nextResearchTimers = { ...(state.researchTimers ?? {}) }
+  const overflowNodes: string[] = []
+  for (const sl of overflowSlots) {
+    overflowNodes.push(sl.nodeId)
+    nextResearchTimers[sl.nodeId] = sl.timerRemaining
+  }
+  const maxQueue = getResearchQueueMax({ ...state, cfUpgrades: postTier3CF })
+  const nextQueue = [
+    ...overflowNodes.filter((id) => !state.researchQueue.includes(id)),
+    ...state.researchQueue
+  ].slice(0, maxQueue)
+
   return {
     ...tier2Reset,
 
@@ -338,19 +328,17 @@ export function buildTier3ResetState(
     // Award OS
     omniSpars: state.omniSpars + osGained,
 
+    activeResearchSlots: keptSlots,
+    researchQueue: nextQueue,
+    researchTimers: nextResearchTimers,
+
     // Reset economic prestige upgrades while preserving QoL automation unlocks
     arUpgrades: {
       ...makeInitialState().arUpgrades,
       auto_buy_basic: state.arUpgrades.auto_buy_basic,
       auto_research_queue: state.arUpgrades.auto_research_queue
     },
-    cfUpgrades: {
-      ...makeInitialState().cfUpgrades,
-      bulk_procurement: state.cfUpgrades.bulk_procurement,
-      auto_module_buyer: state.cfUpgrades.auto_module_buyer,
-      auto_buy_synthesizers: state.cfUpgrades.auto_buy_synthesizers,
-      auto_upgrade_relics: state.cfUpgrades.auto_upgrade_relics
-    },
+    cfUpgrades: postTier3CF,
 
     automation: state.automation
   }
@@ -364,70 +352,46 @@ export function getPrestigeResetSummary(
   resets: string[]
   retains: string[]
 } {
-  const hasMirror = state?.completedMegaprojects.includes(
-    'arkalon_matrix_mirror'
-  )
-
   if (tier === 1) {
-    const retains = [
-      'Generator module levels',
-      'Synthesizers (Condensers, Dredgers, Arrays, Crucibles)',
-      'Arkalon Resonance upgrades',
-      'Relics, levels, sockets and artifact dust',
-      'Achievements',
-      'Anomalous Operations progress'
-    ]
-    if (state?.completedResearchNodes.includes('R5')) {
-      retains.push('Node R5 (Dimensional Permeability)')
-    }
-    if (state?.completedResearchNodes.includes('R7')) {
-      retains.push('Node R7 (Anthropic Fine-Tuning)')
-    }
-    if ((state?.cfUpgrades.quantum_memory ?? 0) > 0) {
-      retains.push('Up to 3 Tier-4 research nodes (Quantum Memory)')
-    }
-    if (hasMirror) {
-      retains.push('Tier 1–2 research auto-completed (Matrix Mirror)')
-    }
-
     return {
       resets: [
         'Research Points',
         'Generator quantities',
-        'Completed research nodes (unless protected)',
-        'Active research timers',
         'Megaproject progress',
         ...(state?.activeAnomalyType ? ['Active anomaly buff'] : [])
       ],
-      retains
+      retains: [
+        'Research progress (nodes, active timers & queue)',
+        'Generator module levels',
+        'Synthesizers (Condensers, Dredgers, Arrays, Crucibles)',
+        'Arkalon Resonance upgrades',
+        'Relics, levels, sockets and artifact dust',
+        'Achievements',
+        'Anomalous Operations progress'
+      ]
     }
   }
 
   if (tier === 2) {
-    const retains = [
-      'Arkalon Resonance upgrades',
-      'Chronal Fracture upgrades',
-      'Resonance Memory AR floor',
-      'Completed Megaprojects',
-      'Relics, levels and artifact dust (re-socket via Presets)',
-      'Anomalous Operations progress',
-      'Achievements',
-      'Omni-Spars'
-    ]
-    if (hasMirror) {
-      retains.push('Tier 1–2 research auto-completed (Matrix Mirror)')
-    }
-
     return {
       resets: [
         'Everything from Tier I',
         'Arkalon Resonance balance',
         'Synthesizers',
         'Equipped relic sockets (emptied; relics & levels kept)',
-        'All completed research nodes (unless auto-studied by Matrix Mirror)',
-        'Infinite research levels'
+        'Infinite research levels & O6 bypass charge'
       ],
-      retains
+      retains: [
+        'Standard research (C1–O10), active timers & queue',
+        'Arkalon Resonance upgrades',
+        'Chronal Fracture upgrades',
+        'Resonance Memory AR floor',
+        'Completed Megaprojects',
+        'Relics, levels and artifact dust (re-socket via Presets)',
+        'Anomalous Operations progress',
+        'Achievements',
+        'Omni-Spars'
+      ]
     }
   }
 
@@ -439,6 +403,7 @@ export function getPrestigeResetSummary(
       'Equipped relic sockets (emptied; relics & levels kept)'
     ],
     retains: [
+      'Standard research (C1–O10), active timers & queue',
       'Omni-Spar upgrades',
       'QoL & Automation unlocks',
       'Resonance Memory AR floor',

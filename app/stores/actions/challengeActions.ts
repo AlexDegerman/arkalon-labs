@@ -43,6 +43,7 @@ function buildPreChallengeSnapshot(state: GameState): PreChallengeSnapshot {
     completedResearchNodes: [...state.completedResearchNodes],
     activeResearchSlots: state.activeResearchSlots.map((s) => ({ ...s })),
     researchQueue: [...state.researchQueue],
+    researchTimers: { ...(state.researchTimers ?? {}) },
     infiniteResearchLevels: { ...state.infiniteResearchLevels },
     o6BypassUsed: Boolean(state.o6BypassUsed),
     activeMegaprojectId: state.activeMegaprojectId,
@@ -61,8 +62,7 @@ function buildPreChallengeSnapshot(state: GameState): PreChallengeSnapshot {
 
 function restoreRunFromSnapshot(
   snapshot: PreChallengeSnapshot,
-  freshStore: GameState,
-  arEarned: number
+  freshStore: GameState
 ): Partial<GameState> {
   const restoredGenerators = freshStore.generators.map((g, i) => ({
     quantity: BigInt(snapshot.generators[i]?.quantity ?? '0'),
@@ -76,7 +76,6 @@ function restoreRunFromSnapshot(
   return {
     researchPoints: BigInt(snapshot.researchPoints),
     lifetimePoints: BigInt(snapshot.lifetimePoints),
-    arkalonResonance: freshStore.arkalonResonance + arEarned,
     generators: restoredGenerators,
     synthesizers: freshStore.synthesizers.map(
       (_, i) => snapshot.synthesizers?.[i] ?? 0
@@ -89,6 +88,9 @@ function restoreRunFromSnapshot(
       { nodeId: null, timerRemaining: 0 }
     ],
     researchQueue: snapshot.researchQueue ?? [],
+    researchTimers: snapshot.researchTimers
+      ? { ...snapshot.researchTimers }
+      : {},
     infiniteResearchLevels: snapshot.infiniteResearchLevels ?? {},
     o6BypassUsed: Boolean(snapshot.o6BypassUsed),
     activeMegaprojectId: snapshot.activeMegaprojectId ?? null,
@@ -104,10 +106,7 @@ function restoreRunFromSnapshot(
       ...freshStore.stats,
       lastPrestigeTime: snapshot.lastPrestigeTime,
       currentRunSeconds:
-        snapshot.currentRunSeconds ?? freshStore.stats.currentRunSeconds ?? 0,
-      totalResearchNodesCompleted:
-        snapshot.completedResearchNodes?.length ??
-        freshStore.stats.totalResearchNodesCompleted
+        snapshot.currentRunSeconds ?? freshStore.stats.currentRunSeconds ?? 0
     }
   }
 }
@@ -342,7 +341,6 @@ export function exitChallenge(targetMet: boolean): void {
         maxTiers: freshSandbox.sandboxCompletions ?? 1,
         restrictionSummary: 'Custom simulation constraints active.',
         rewardDescription: 'Sandbox completion record updated.',
-        arEarned: 0,
         targetReached: store.sandboxTargetRP ?? store.lifetimePoints,
         durationSeconds,
         runRestored: hasSnapshot
@@ -359,12 +357,11 @@ export function exitChallenge(targetMet: boolean): void {
         autoDismissMs: 5000
       })
     }
-    
+
     if (freshSandbox.preChallengeSnapshot) {
       const restorePatch = restoreRunFromSnapshot(
         freshSandbox.preChallengeSnapshot,
-        freshSandbox,
-        0
+        freshSandbox
       )
       useGameStore.setState(restorePatch)
     } else {
@@ -436,7 +433,6 @@ export function exitChallenge(targetMet: boolean): void {
   })
 
   const freshStore = useGameStore.getState()
-  const arEarned = 0
   const hasSnapshot = Boolean(freshStore.preChallengeSnapshot)
 
   if (targetMet) {
@@ -460,7 +456,6 @@ export function exitChallenge(targetMet: boolean): void {
       maxTiers: def?.maxTiers ?? 3,
       restrictionSummary: def?.restrictionSummary ?? '',
       rewardDescription: def?.rewardDescription ?? 'Permanent bonus applied.',
-      arEarned,
       targetReached,
       durationSeconds,
       runRestored: hasSnapshot
@@ -475,8 +470,7 @@ export function exitChallenge(targetMet: boolean): void {
   if (latestStore.preChallengeSnapshot) {
     const restorePatch = restoreRunFromSnapshot(
       latestStore.preChallengeSnapshot,
-      latestStore,
-      arEarned
+      latestStore
     )
     useGameStore.setState(restorePatch)
   } else {

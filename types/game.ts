@@ -53,6 +53,7 @@ export interface GeneratorState {
 export interface ResearchSlotState {
   nodeId: string | null
   timerRemaining: number // seconds
+  totalDuration?: number
 }
 
 export type ProbeSubsystem = 'none' | 'shielding' | 'thrusters' | 'siphon'
@@ -67,7 +68,6 @@ export interface ProbeState {
   repairTimerRemaining: number // seconds (for Unstable Rift repair)
   repairDuration?: number // total repair time for progress display
   subsystem?: ProbeSubsystem
-  veteranRank?: number // 0-5
   expeditionsCompleted?: number
 }
 
@@ -145,7 +145,6 @@ export interface StatsState {
   totalPrestigesTier1: number
   totalPrestigesTier2: number
   totalPrestigesTier3: number
-  totalResearchNodesCompleted: number
   peakRPPerSec: bigint
   peakLifetimePoints: bigint
   allTimePoints: bigint
@@ -187,6 +186,7 @@ export interface PreChallengeSnapshot {
   completedResearchNodes: string[]
   activeResearchSlots: ResearchSlotState[]
   researchQueue: string[]
+  researchTimers?: Record<string, number>
   infiniteResearchLevels: Record<string, number>
   o6BypassUsed?: boolean
   activeMegaprojectId: MegaprojectId | null
@@ -245,6 +245,7 @@ export interface GameState {
   completedResearchNodes: string[]
   activeResearchSlots: ResearchSlotState[] // length 1-3
   researchQueue: string[] // max 4 node IDs
+  researchTimers?: Record<string, number>
   infiniteResearchLevels: Record<string, number>
   o6BypassUsed: boolean
 

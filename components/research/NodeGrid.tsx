@@ -244,11 +244,7 @@ function NodeGrid({ branch, viewMode = 'grid' }: Props) {
           if (viewMode === 'tree') return nodes.map((n) => n.id)
 
           const getPriority = (nodeId: string): number => {
-            if (isNodeCompleted(nodeId, s)) return 3
-            if (isNodeActive(nodeId, s) || isNodeQueued(nodeId, s)) return 1
-            if (!isNodeAvailable(nodeId, s)) return 2
-            const cost = getNodeCost(nodeId, s)
-            return s.researchPoints >= cost ? 0 : 1
+            return isNodeCompleted(nodeId, s) ? 1 : 0
           }
 
           return [...nodes]

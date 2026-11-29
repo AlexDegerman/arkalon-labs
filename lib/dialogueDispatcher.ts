@@ -207,14 +207,6 @@ export function dispatchTutorialBeat(beatId: string): void {
   const voiceEnabled = useGameStore.getState().settings.voiceEnabled
   if (!muted && voiceEnabled) speakArkalon(text, volumeVoice, true)
 
-  // Actionable steps stick, feature advisories auto-dismiss, tutorial_end dismisses
-  const isAdvisory = [
-    'stats_unlock',
-    'modules_unlock',
-    'anomaly_unlock',
-    'tutorial_complete'
-  ].includes(beatId)
-
   if (beatId === 'tutorial_complete') {
     const cleanedQueue = ui.alertQueue.filter((a) => a.variant !== 'arkalon')
     const prevQueue =
@@ -240,9 +232,9 @@ export function dispatchTutorialBeat(beatId: string): void {
     ui.pushAlert({
       priority: 4,
       variant: 'arkalon',
-      title: isAdvisory ? 'Facility Advisory' : 'Primary Directive',
+      title: 'Primary Directive',
       message: DIRECTIVE_SUMMARIES[beatId] ?? text,
-      autoDismissMs: isAdvisory ? 8000 : 0
+      autoDismissMs: 0
     })
   }
 }

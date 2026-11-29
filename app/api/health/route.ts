@@ -12,7 +12,10 @@ interface HealthStatus {
 }
 
 export async function GET(): Promise<NextResponse<HealthStatus>> {
-  const version = process.env.NEXT_PUBLIC_APP_VERSION ?? '1.0.0'
+  const version =
+    process.env.NEXT_PUBLIC_BUILD_ID ||
+    process.env.NEXT_PUBLIC_APP_VERSION ||
+    '1.0.0'
   const uptime = process.uptime()
 
   let dbStatus: 'ok' | 'error' = 'error'

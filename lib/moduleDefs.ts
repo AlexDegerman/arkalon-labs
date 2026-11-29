@@ -24,9 +24,7 @@ export function getOverclockedChassisCount(state: GameState): number {
 }
 
 export interface ModuleDefinition {
-  type: ModuleType
   label: string
-  description: string
   // Cost multiplier applied to the generator's base cost
   // Efficiency: 10^level, CostReduction: 15^level, Synergy: 25^level
   costMultiplierBase: number
@@ -35,23 +33,17 @@ export interface ModuleDefinition {
 
 export const MODULE_DEFINITIONS: Record<ModuleType, ModuleDefinition> = {
   efficiency: {
-    type: 'efficiency',
     label: 'Output Boost',
-    description: "Multiplies this generator's RP output.",
     costMultiplierBase: 10,
     effectPerLevel: '+25% output per level (compounding)'
   },
   cost_reduction: {
-    type: 'cost_reduction',
     label: 'Cost Discount',
-    description: 'Slows how fast generator buy prices increase.',
     costMultiplierBase: 15,
     effectPerLevel: 'Slows price scaling (-0.015/lv)'
   },
   synergy: {
-    type: 'synergy',
     label: 'Cross-Boost',
-    description: 'Lets this generator boost a linked generator.',
     costMultiplierBase: 25,
     effectPerLevel: 'Powers linked generator boost (+bonus/lv)'
   }
@@ -283,8 +275,7 @@ export function getUpgradeAllModulesPlan(
     | 'activeChallengeRestrictions'
     | 'stats'
     | 'completedResearchNodes'
-  >,
-  filterType?: ModuleType
+  >
 ): UpgradeAllModulesPlan {
   const nextGenerators = state.generators.map((g) => ({ ...g }))
   if (state.activeChallengeRestrictions?.modulesDisabled) {
@@ -298,9 +289,7 @@ export function getUpgradeAllModulesPlan(
   }
 
   const sc4Tiers = state.challengeRecords['SC4']?.completedTiers ?? 0
-  const types: ModuleType[] = filterType
-    ? [filterType]
-    : ['efficiency', 'cost_reduction', 'synergy']
+  const types: ModuleType[] = ['efficiency', 'cost_reduction', 'synergy']
 
   let remainingToMaxCost = 0n
   let nextCheapestCost: bigint | null = null

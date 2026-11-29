@@ -45,10 +45,6 @@ function getLastSaveKey(): string {
   return activePlayerId ? `${LAST_SAVE_KEY}_${activePlayerId}` : LAST_SAVE_KEY
 }
 
-export function setSavePlayerId(coreId: string | null): void {
-  activePlayerId = coreId
-}
-
 export function initPlayerLocalStorage(coreId: string): void {
   activePlayerId = coreId
   try {
@@ -78,7 +74,6 @@ export function initPlayerLocalStorage(coreId: string): void {
 // Serialized save shape (all bigints as strings)
 export interface SerializedSave {
   version: number
-  savedAt: number
   researchPoints: string
   lifetimePoints: string
   arkalonResonance: number
@@ -95,6 +90,7 @@ export interface SerializedSave {
   completedResearchNodes: string[]
   activeResearchSlots: ResearchSlotState[]
   researchQueue: string[]
+  researchTimers?: Record<string, number>
   infiniteResearchLevels: Record<string, number>
   o6BypassUsed?: boolean
   resonanceMemoryAR?: number
@@ -124,7 +120,6 @@ export interface SerializedSave {
     totalPrestigesTier1: number
     totalPrestigesTier2: number
     totalPrestigesTier3: number
-    totalResearchNodesCompleted: number
     peakRPPerSec: string
     peakLifetimePoints: string
     allTimePoints?: string
@@ -178,7 +173,6 @@ export function serialiseState(state: GameState): SerializedSave {
   const now = Date.now()
   return {
     version: SAVE_VERSION,
-    savedAt: now,
     researchPoints: state.researchPoints.toString(),
     lifetimePoints: state.lifetimePoints.toString(),
     arkalonResonance: state.arkalonResonance,
@@ -195,6 +189,7 @@ export function serialiseState(state: GameState): SerializedSave {
     completedResearchNodes: state.completedResearchNodes,
     activeResearchSlots: state.activeResearchSlots,
     researchQueue: state.researchQueue,
+    researchTimers: state.researchTimers ?? {},
     infiniteResearchLevels: state.infiniteResearchLevels,
     o6BypassUsed: Boolean(state.o6BypassUsed),
     resonanceMemoryAR: state.resonanceMemoryAR ?? 0,
@@ -231,13 +226,15 @@ export function serialiseState(state: GameState): SerializedSave {
       totalPrestigesTier1: state.stats.totalPrestigesTier1,
       totalPrestigesTier2: state.stats.totalPrestigesTier2,
       totalPrestigesTier3: state.stats.totalPrestigesTier3,
-      totalResearchNodesCompleted: state.stats.totalResearchNodesCompleted,
       peakRPPerSec: state.stats.peakRPPerSec.toString(),
-      peakLifetimePoints: (
-        state.stats.peakLifetimePoints ?? state.lifetimePoints
+      peakLifetimePoints: ((state.stats.peakLifetimePoints ?? 0n) >
+      state.lifetimePoints
+        ? (state.stats.peakLifetimePoints ?? 0n)
+        : state.lifetimePoints
       ).toString(),
-      allTimePoints: (
-        state.stats.allTimePoints ?? state.lifetimePoints
+      allTimePoints: ((state.stats.allTimePoints ?? 0n) > state.lifetimePoints
+        ? (state.stats.allTimePoints ?? 0n)
+        : state.lifetimePoints
       ).toString(),
       allTimeDust: state.stats.allTimeDust ?? state.artifactDust,
       o10EverCompleted: Boolean(state.stats.o10EverCompleted),
@@ -290,42 +287,14 @@ export function serialiseState(state: GameState): SerializedSave {
   }
 }
 
-function migrateRawSave(raw: Record<string, unknown>): Partial<SerializedSave> {
-  const version =
-    typeof raw.version === 'number' && Number.isFinite(raw.version)
-      ? raw.version
-      : 1
-  const migrated: Record<string, unknown> = { ...raw }
-
-  if (version < 2) {
-    if (
-      migrated.lastSavedTime === undefined &&
-      typeof migrated.savedAt === 'number'
-    ) {
-      migrated.lastSavedTime = migrated.savedAt
-    }
-    if (
-      migrated.activeChallengeId &&
-      (!migrated.preChallengeSnapshot ||
-        typeof migrated.preChallengeSnapshot !== 'object')
-    ) {
-      migrated.activeChallengeId = null
-      migrated.activeChallengeRestrictions = null
-    }
-    migrated.version = 2
-  }
-
-  return migrated as Partial<SerializedSave>
-}
-
 // Deserialize a saved object back into a full GameState
-// Falls back to initial state values for any missing fields (migration safety)
+// Falls back to initial state values for any missing fields
 export function deserialiseState(raw: unknown): GameState {
   const initial = makeInitialState()
 
   if (!raw || typeof raw !== 'object') return initial
 
-  const s = migrateRawSave(raw as Record<string, unknown>)
+  const s = raw as Partial<SerializedSave>
 
   // Helper: safely parse a bigint string
   function parseBigInt(v: unknown, fallback: bigint): bigint {
@@ -392,10 +361,6 @@ export function deserialiseState(raw: unknown): GameState {
     totalPrestigesTier1: parseNum(s.stats?.totalPrestigesTier1, 0),
     totalPrestigesTier2: parseNum(s.stats?.totalPrestigesTier2, 0),
     totalPrestigesTier3: parseNum(s.stats?.totalPrestigesTier3, 0),
-    totalResearchNodesCompleted: parseNum(
-      s.stats?.totalResearchNodesCompleted,
-      0
-    ),
     peakRPPerSec: parseBigInt(s.stats?.peakRPPerSec, 0n),
     peakLifetimePoints: parsedPeakLifetime,
     allTimePoints: parseBigInt(s.stats?.allTimePoints, parsedPeakLifetime),
@@ -531,7 +496,9 @@ export function deserialiseState(raw: unknown): GameState {
           }
           const rawNodeId = (slot as { nodeId?: unknown }).nodeId
           const nodeId =
-            typeof rawNodeId === 'string' && rawNodeId.length > 0
+            typeof rawNodeId === 'string' &&
+            (rawNodeId === '__CALIBRATION__' ||
+              Boolean(RESEARCH_NODE_MAP[rawNodeId]))
               ? rawNodeId
               : null
           const timerRemaining = nodeId
@@ -543,7 +510,19 @@ export function deserialiseState(raw: unknown): GameState {
                 )
               )
             : 0
-          return { nodeId, timerRemaining }
+          const rawTotalDur = (slot as { totalDuration?: unknown })
+            .totalDuration
+          const totalDuration =
+            typeof rawTotalDur === 'number' &&
+            isFinite(rawTotalDur) &&
+            rawTotalDur > 0
+              ? rawTotalDur
+              : undefined
+          return {
+            nodeId,
+            timerRemaining,
+            ...(totalDuration !== undefined ? { totalDuration } : {})
+          }
         })
       : initial.activeResearchSlots
 
@@ -601,10 +580,6 @@ export function deserialiseState(raw: unknown): GameState {
             repairTimerRemaining,
             ...(repairDuration !== undefined ? { repairDuration } : {}),
             subsystem,
-            veteranRank: Math.max(
-              0,
-              Math.min(5, Math.floor(parseNum(p.veteranRank, 0)))
-            ),
             expeditionsCompleted: Math.max(
               0,
               Math.floor(parseNum(p.expeditionsCompleted, 0))
@@ -705,11 +680,12 @@ export function deserialiseState(raw: unknown): GameState {
     }
   }
 
-  const rawArUpgrades = {
-    ...((s.arUpgrades ?? {}) as unknown as Record<string, number>)
-  }
-  const hadLegacyArBulk = (rawArUpgrades.bulk_procurement ?? 0) > 0
-  delete rawArUpgrades.bulk_procurement
+  const resolvedChallengeId =
+    !s.activeChallengeId ||
+    !parsedSnapshot ||
+    (s.activeChallengeId === 'SANDBOX' && !parsedChallengeRestrictions)
+      ? null
+      : s.activeChallengeId
 
   return {
     ...initial,
@@ -717,12 +693,7 @@ export function deserialiseState(raw: unknown): GameState {
     lifetimePoints: parseBigInt(s.lifetimePoints, initial.lifetimePoints),
     arkalonResonance: Math.min(
       Number.MAX_SAFE_INTEGER,
-      Math.max(
-        0,
-        Math.floor(
-          parseNum(s.arkalonResonance, 0) + (hadLegacyArBulk ? 500_000 : 0)
-        )
-      )
+      Math.max(0, Math.floor(parseNum(s.arkalonResonance, 0)))
     ),
     chronalFractures: Math.min(
       Number.MAX_SAFE_INTEGER,
@@ -741,10 +712,14 @@ export function deserialiseState(raw: unknown): GameState {
     completedResearchNodes,
     activeResearchSlots,
     researchQueue,
+    researchTimers:
+      s.researchTimers && typeof s.researchTimers === 'object'
+        ? (s.researchTimers as Record<string, number>)
+        : {},
     infiniteResearchLevels,
     o6BypassUsed: Boolean(s.o6BypassUsed),
     resonanceMemoryAR: parseNum(s.resonanceMemoryAR, 0),
-    arUpgrades: { ...initial.arUpgrades, ...rawArUpgrades },
+    arUpgrades: { ...initial.arUpgrades, ...(s.arUpgrades ?? {}) },
     cfUpgrades: { ...initial.cfUpgrades, ...(s.cfUpgrades ?? {}) },
     osUpgrades: { ...initial.osUpgrades, ...(s.osUpgrades ?? {}) },
     relicSlots,
@@ -793,10 +768,7 @@ export function deserialiseState(raw: unknown): GameState {
     tutorial: s.tutorial
       ? { ...initial.tutorial, ...s.tutorial }
       : initial.tutorial,
-    activeChallengeId:
-      s.activeChallengeId === 'SANDBOX' && !parsedChallengeRestrictions
-        ? null
-        : (s.activeChallengeId ?? null),
+    activeChallengeId: resolvedChallengeId,
     challengeActiveSeconds: parseNum(s.challengeActiveSeconds, 0),
     preChallengeSnapshot: parsedSnapshot,
     sandboxTargetRP: parseBigInt(s.sandboxTargetRP, 0n),
@@ -825,13 +797,13 @@ export function deserialiseState(raw: unknown): GameState {
         : 'safe',
     achievements: Array.isArray(s.achievements) ? s.achievements : [],
     cachedPointsPerSecond: parseBigInt(s.cachedPointsPerSecond, 0n),
-    lastSavedTime: Math.max(0, parseNum(s.lastSavedTime ?? s.savedAt, 0)),
+    lastSavedTime: Math.max(0, parseNum(s.lastSavedTime, 0)),
     activeChallengeRestrictions:
-      s.activeChallengeId === 'SANDBOX'
+      resolvedChallengeId === 'SANDBOX'
         ? parsedChallengeRestrictions
-        : s.activeChallengeId
+        : resolvedChallengeId
           ? (parsedChallengeRestrictions ??
-            CHALLENGE_BALANCE_MAP[s.activeChallengeId]?.buildRestrictions() ??
+            CHALLENGE_BALANCE_MAP[resolvedChallengeId]?.buildRestrictions() ??
             null)
           : null
   }
@@ -917,14 +889,7 @@ export function importSave(base64: string): GameState | null {
     if (!isValidSerializedSave(parsed)) return null
     return deserialiseState(parsed)
   } catch {
-    try {
-      const json = decodeURIComponent(escape(atob(base64.trim())))
-      const parsed = JSON.parse(json)
-      if (!isValidSerializedSave(parsed)) return null
-      return deserialiseState(parsed)
-    } catch {
-      return null
-    }
+    return null
   }
 }
 

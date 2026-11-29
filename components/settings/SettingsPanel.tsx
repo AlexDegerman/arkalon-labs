@@ -113,7 +113,6 @@ export default function SettingsPanel() {
   const [importText, setImportText] = useState('')
   const [importOpen, setImportOpen] = useState(false)
   const [importError, setImportError] = useState('')
-  const [importSuccess, setImportSuccess] = useState(false)
   const [cloudSyncStatus, setCloudSyncStatus] = useState<
     'idle' | 'syncing' | 'synced' | 'rate_limited' | 'offline' | 'error'
   >('idle')
@@ -179,7 +178,6 @@ export default function SettingsPanel() {
 
   function handleImport() {
     setImportError('')
-    setImportSuccess(false)
 
     if (!importText.trim()) {
       setImportError('Paste a save string first.')
@@ -223,9 +221,15 @@ export default function SettingsPanel() {
     saveToLocalStorage(useGameStore.getState())
     markUnlocksDirty()
     markAchievementsDirty()
-    setImportSuccess(true)
     setImportText('')
     setImportOpen(false)
+    useUIStore.getState().pushAlert({
+      priority: 2,
+      variant: 'info',
+      title: 'Save Imported',
+      message: 'Save state restored successfully.',
+      autoDismissMs: 2500
+    })
   }
 
   function handleManualSave() {
@@ -289,7 +293,6 @@ export default function SettingsPanel() {
     if (!file) return
 
     setImportError('')
-    setImportSuccess(false)
 
     // Reject files larger than 1MB (valid saves are < 25KB)
     if (file.size > 1024 * 1024) {
@@ -687,7 +690,6 @@ export default function SettingsPanel() {
 
               <button
                 onClick={() => {
-                  setImportSuccess(false)
                   setImportError('')
                   setImportOpen((prev) => !prev)
                 }}
@@ -729,11 +731,6 @@ export default function SettingsPanel() {
                 {importError && (
                   <p className="text-[11px] text-red-400 font-mono">
                     {importError}
-                  </p>
-                )}
-                {importSuccess && (
-                  <p className="text-[11px] text-(--status-success) font-mono">
-                    Save imported successfully.
                   </p>
                 )}
                 <button

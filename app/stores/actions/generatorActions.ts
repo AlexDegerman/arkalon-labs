@@ -21,7 +21,6 @@ import { awardRelic } from './relicActions'
 export function buyModule(
   generatorIndex: number,
   moduleType: ModuleType,
-  _currentLevel?: number,
   silent = false
 ): void {
   const store = useGameStore.getState()
@@ -130,7 +129,7 @@ export function buyModuleMax(
   markUnlocksDirty()
 }
 
-export function buyAllModules(filterType?: ModuleType): void {
+export function buyAllModules(): void {
   const store = useGameStore.getState()
   if (
     store.cfUpgrades.bulk_procurement <= 0 ||
@@ -139,7 +138,7 @@ export function buyAllModules(filterType?: ModuleType): void {
     return
   }
 
-  const plan = getUpgradeAllModulesPlan(store, filterType)
+  const plan = getUpgradeAllModulesPlan(store)
   if (plan.purchaseCount <= 0) return
 
   useGameStore.setState({

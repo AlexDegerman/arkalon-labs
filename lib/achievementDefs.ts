@@ -440,6 +440,3 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     condition: (s) => (s.challengeRecords['EC4']?.completedTiers ?? 0) >= 1
   }
 ]
-
-export const ACHIEVEMENT_MAP: Record<string, AchievementDefinition> =
-  Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a]))

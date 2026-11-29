@@ -92,7 +92,7 @@ const ModuleTrack = memo(function ModuleTrack({
     if (bulkAmount === 'max') {
       buyModuleMax(generatorIndex, moduleType)
     } else {
-      buyModule(generatorIndex, moduleType, currentLevel)
+      buyModule(generatorIndex, moduleType)
     }
   }
 

@@ -184,7 +184,7 @@ function ChallengeCard({ challengeId }: Props) {
                     getAmountColor(bestRP) || 'text-(--text-primary)'
                   ].join(' ')}
                 >
-                  {formatPoints(bestRP)} RP
+                  {fmt(bestRP)} RP
                 </span>
               </>
             )}

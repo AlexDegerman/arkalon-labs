@@ -11,8 +11,7 @@ import {
   getEffectiveStudyTime,
   getAvailableSlotIndex,
   getActiveSlotCount,
-  getResearchQueueMax,
-  getOverclockDetails
+  getResearchQueueMax
 } from '@/lib/researchNodes'
 import {
   INF_NODE_COST_SCALING,
@@ -51,7 +50,11 @@ export function startResearch(nodeId: string, silent = false): void {
   }
 
   const cost = getNodeCost(nodeId, store)
-  if (store.researchPoints < cost) return
+  const savedRemaining = store.researchTimers?.[nodeId]
+  const isPrepaid = savedRemaining !== undefined
+  const effectiveCost = isPrepaid ? 0n : cost
+
+  if (store.researchPoints < effectiveCost) return
 
   const usesO6Bypass = Boolean(
     node.prerequisiteId &&
@@ -65,21 +68,23 @@ export function startResearch(nodeId: string, silent = false): void {
       dequeueResearch(nodeId)
     }
     const nextRelic4Pity = (store.stats.relic4PityCount ?? 0) + 1
-    useGameStore.setState((s) => ({
-      researchPoints: s.researchPoints - cost,
-      o6BypassUsed: s.o6BypassUsed || usesO6Bypass,
-      completedResearchNodes: s.completedResearchNodes.includes(nodeId)
-        ? s.completedResearchNodes
-        : [...s.completedResearchNodes, nodeId],
-      stats: {
-        ...s.stats,
-        totalResearchNodesCompleted: s.completedResearchNodes.includes(nodeId)
-          ? s.stats.totalResearchNodesCompleted
-          : s.stats.totalResearchNodesCompleted + 1,
-        o10EverCompleted: s.stats.o10EverCompleted || nodeId === 'O10',
-        relic4PityCount: nextRelic4Pity
+    useGameStore.setState((s) => {
+      const nextTimers = { ...(s.researchTimers ?? {}) }
+      delete nextTimers[nodeId]
+      return {
+        researchPoints: s.researchPoints - effectiveCost,
+        researchTimers: nextTimers,
+        o6BypassUsed: s.o6BypassUsed || usesO6Bypass,
+        completedResearchNodes: s.completedResearchNodes.includes(nodeId)
+          ? s.completedResearchNodes
+          : [...s.completedResearchNodes, nodeId],
+        stats: {
+          ...s.stats,
+          o10EverCompleted: s.stats.o10EverCompleted || nodeId === 'O10',
+          relic4PityCount: nextRelic4Pity
+        }
       }
-    }))
+    })
     if (!silent) playSound('research-complete')
     dispatchResearchComplete(nodeId)
     if (nextRelic4Pity >= 25 || Math.random() < 0.01) awardRelic(4)
@@ -125,13 +130,7 @@ export function startResearch(nodeId: string, silent = false): void {
         : {}),
       completedResearchNodes: isFirstCompletion
         ? [...s.completedResearchNodes, nodeId]
-        : s.completedResearchNodes,
-      stats: {
-        ...s.stats,
-        totalResearchNodesCompleted: isFirstCompletion
-          ? s.stats.totalResearchNodesCompleted + 1
-          : s.stats.totalResearchNodesCompleted
-      }
+        : s.completedResearchNodes
     }))
     if (!silent) playSound('purchase')
     useGameStore.getState().recalcPPS()
@@ -192,18 +191,27 @@ export function startResearch(nodeId: string, silent = false): void {
     dequeueResearch(nodeId)
   }
 
+  const effectiveDuration = isPrepaid ? savedRemaining : studyTime
+
   useGameStore.setState((s) => {
     const newSlots = [...s.activeResearchSlots]
-    // Ensure slot array is large enough
     while (newSlots.length <= slotIndex) {
       newSlots.push({ nodeId: null, timerRemaining: 0 })
     }
-    newSlots[slotIndex] = { nodeId, timerRemaining: studyTime }
+    newSlots[slotIndex] = {
+      nodeId,
+      timerRemaining: effectiveDuration,
+      totalDuration: studyTime
+    }
+
+    const nextTimers = { ...(s.researchTimers ?? {}) }
+    delete nextTimers[nodeId]
 
     return {
-      researchPoints: s.researchPoints - cost,
+      researchPoints: s.researchPoints - effectiveCost,
       o6BypassUsed: s.o6BypassUsed || usesO6Bypass,
-      activeResearchSlots: newSlots
+      activeResearchSlots: newSlots,
+      researchTimers: nextTimers
     }
   })
 
@@ -276,13 +284,7 @@ export function buyInfiniteResearchBulk(
       : {}),
     completedResearchNodes: isFirstCompletion
       ? [...s.completedResearchNodes, nodeId]
-      : s.completedResearchNodes,
-    stats: {
-      ...s.stats,
-      totalResearchNodesCompleted: isFirstCompletion
-        ? s.stats.totalResearchNodesCompleted + 1
-        : s.stats.totalResearchNodesCompleted
-    }
+      : s.completedResearchNodes
   }))
 
   playSound('purchase')
@@ -301,21 +303,30 @@ export function queueResearch(nodeId: string): void {
   ) {
     return
   }
-  if (!isNodeAvailable(nodeId, store)) return
   const node = RESEARCH_NODE_MAP[nodeId]
+  if (!node || node.isInfinite) return
   if (
-    node?.prerequisiteId &&
-    !store.completedResearchNodes.includes(node.prerequisiteId)
-  ) {
-    useUIStore.getState().pushAlert({
-      priority: 2,
-      variant: 'info',
-      title: 'Direct Study Required',
-      message:
-        'O6 Prerequisite Bypass must be started directly in an open branch slot.',
-      autoDismissMs: 3500
-    })
+    store.activeChallengeRestrictions?.energyBranchLocked &&
+    node.branch === 'energy'
+  )
     return
+  if (
+    store.activeChallengeRestrictions?.arkalonBranchLocked &&
+    node.branch === 'arkalon'
+  )
+    return
+  if (store.activeChallengeRestrictions?.singleBranchOnly) {
+    const chosen =
+      store.completedResearchNodes
+        .map((id) => RESEARCH_NODE_MAP[id]?.branch)
+        .find(Boolean) ??
+      store.activeResearchSlots
+        .map((sl) => (sl.nodeId ? RESEARCH_NODE_MAP[sl.nodeId]?.branch : null))
+        .find(Boolean) ??
+      store.researchQueue
+        .map((id) => RESEARCH_NODE_MAP[id]?.branch)
+        .find(Boolean)
+    if (chosen && node.branch !== chosen) return
   }
   if (isNodeCompleted(nodeId, store)) return
   if (isNodeActive(nodeId, store)) return
@@ -347,39 +358,6 @@ export function dequeueResearch(nodeId: string): void {
   useGameStore.setState((s) => ({
     researchQueue: s.researchQueue.filter((id) => id !== nodeId)
   }))
-}
-
-// Spends liquid RP to accelerate active research by 25% of total study time
-export function overclockResearch(slotIndex: number): void {
-  const store = useGameStore.getState()
-  if (store.activeChallengeRestrictions?.techMatrixDisabled) return
-  const slot = store.activeResearchSlots[slotIndex]
-  if (!slot?.nodeId || slot.timerRemaining <= 0) return
-
-  const { cost, secondsReduced } = getOverclockDetails(
-    slot.nodeId,
-    store,
-    slot.timerRemaining
-  )
-  if (store.researchPoints < cost) return
-
-  const nextTimer = Math.max(0, slot.timerRemaining - secondsReduced)
-  const newSlots = [...store.activeResearchSlots]
-  newSlots[slotIndex] = {
-    ...slot,
-    timerRemaining: nextTimer
-  }
-
-  useGameStore.setState({
-    researchPoints: store.researchPoints - cost,
-    activeResearchSlots: newSlots
-  })
-
-  if (nextTimer > 0) {
-    playSound('purchase')
-  } else {
-    handleResearchCompletions(newSlots)
-  }
 }
 
 // Batch queues available nodes using smart sorting presets
@@ -418,10 +396,25 @@ export function applyQueuePreset(
   }
 
   const activeNodeIds = new Set(
-    store.activeResearchSlots.map((s) => s.nodeId).filter(Boolean)
+    store.activeResearchSlots
+      .map((s) => s.nodeId)
+      .filter((id): id is string => Boolean(id))
   )
   const queuedNodeIds = new Set(store.researchQueue)
   const completedNodeIds = new Set(store.completedResearchNodes)
+
+  const restrictions = store.activeChallengeRestrictions
+  const activeOrDoneBranch = restrictions?.singleBranchOnly
+    ? completedNodeIds.size > 0
+      ? Array.from(completedNodeIds)
+          .map((id) => (id ? RESEARCH_NODE_MAP[id]?.branch : null))
+          .find(Boolean)
+      : activeNodeIds.size > 0
+        ? Array.from(activeNodeIds)
+            .map((id) => (id ? RESEARCH_NODE_MAP[id]?.branch : null))
+            .find(Boolean)
+        : null
+    : null
 
   // Find candidate standard nodes that are eligible to be researched or queued
   const candidates = RESEARCH_NODES.filter((node) => {
@@ -429,18 +422,38 @@ export function applyQueuePreset(
     if (completedNodeIds.has(node.id)) return false
     if (activeNodeIds.has(node.id)) return false
     if (queuedNodeIds.has(node.id)) return false
-    if (node.prerequisiteId && !completedNodeIds.has(node.prerequisiteId)) {
+    if (
+      restrictions?.energyBranchLocked &&
+      node.branch === 'energy'
+    )
+      return false
+    if (
+      restrictions?.arkalonBranchLocked &&
+      node.branch === 'arkalon'
+    )
+      return false
+    if (activeOrDoneBranch && node.branch !== activeOrDoneBranch) {
       return false
     }
-    return isNodeAvailable(node.id, store)
+    return true
   })
+
+  if (restrictions?.singleBranchOnly && candidates.length > 0) {
+    const chosenBranch = activeOrDoneBranch ?? candidates[0].branch
+    for (let i = candidates.length - 1; i >= 0; i--) {
+      if (candidates[i].branch !== chosenBranch) {
+        candidates.splice(i, 1)
+      }
+    }
+  }
 
   if (candidates.length === 0) {
     useUIStore.getState().pushAlert({
       priority: 2,
       variant: 'info',
       title: 'No Available Nodes',
-      message: 'All available prerequisite research nodes are already queued or active.',
+      message:
+        'All available prerequisite research nodes are already queued or active.',
       autoDismissMs: 3000
     })
     return
@@ -497,7 +510,8 @@ export function startQueuedResearch(nodeId: string): void {
   if (getAvailableSlotIndex(store) === -1) return
 
   const cost = getNodeCost(nodeId, store)
-  if (store.researchPoints < cost) return
+  const isPrepaid = store.researchTimers?.[nodeId] !== undefined
+  if (!isPrepaid && store.researchPoints < cost) return
 
   startResearch(nodeId)
 }
@@ -566,6 +580,8 @@ export function handleResearchCompletions(
   let newCompleted = [...store.completedResearchNodes]
   let newQueue = [...store.researchQueue]
   const newSlots = [...store.activeResearchSlots]
+  const nextTimers = { ...(store.researchTimers ?? {}) }
+  let o6BypassTriggered = false
   let currentRP = store.researchPoints
   const autoResearchEnabled =
     store.automation.autoResearchQueue &&
@@ -617,7 +633,8 @@ export function handleResearchCompletions(
         const simulatedStore = {
           ...store,
           researchPoints: currentRP,
-          completedResearchNodes: newCompleted
+          completedResearchNodes: newCompleted,
+          o6BypassUsed: store.o6BypassUsed || o6BypassTriggered
         }
         return isNodeAvailable(id, simulatedStore)
       })
@@ -631,22 +648,39 @@ export function handleResearchCompletions(
           const simulatedStore = {
             ...store,
             researchPoints: currentRP,
-            completedResearchNodes: newCompleted
+            completedResearchNodes: newCompleted,
+            o6BypassUsed: store.o6BypassUsed || o6BypassTriggered
           }
           const cost = getNodeCost(candidateId, simulatedStore)
 
-          if (autoResearchEnabled && currentRP >= cost) {
-            currentRP -= cost
-            newQueue.splice(queueIndex, 1)
+          const savedTimer = nextTimers[candidateId]
+          const isPrepaid = savedTimer !== undefined
+          const effectiveCost = isPrepaid ? 0n : cost
 
-            // Compute study time from updated state
+          if (autoResearchEnabled && currentRP >= effectiveCost) {
+            currentRP -= effectiveCost
+            newQueue.splice(queueIndex, 1)
+            if (isPrepaid) {
+              delete nextTimers[candidateId]
+            }
+
             const studyTime = getEffectiveStudyTime(candidateId, {
               ...simulatedStore,
               completedResearchNodes: newCompleted
             })
+            const timerRemaining = isPrepaid ? savedTimer : studyTime
             newSlots[idx] = {
               nodeId: candidateId,
-              timerRemaining: studyTime
+              timerRemaining,
+              totalDuration: studyTime
+            }
+
+            const candidateUsesO6 = Boolean(
+              candidateNode.prerequisiteId &&
+              !newCompleted.includes(candidateNode.prerequisiteId)
+            )
+            if (candidateUsesO6) {
+              o6BypassTriggered = true
             }
           } else if (autoResearchEnabled) {
             pushAlert({
@@ -681,9 +715,10 @@ export function handleResearchCompletions(
     completedResearchNodes: newCompleted,
     researchQueue: newQueue,
     activeResearchSlots: newSlots,
+    researchTimers: nextTimers,
+    o6BypassUsed: s.o6BypassUsed || o6BypassTriggered,
     stats: {
       ...s.stats,
-      totalResearchNodesCompleted: newCompleted.length,
       o10EverCompleted:
         s.stats.o10EverCompleted || newCompleted.includes('O10'),
       relic4PityCount: nextRelic4Pity

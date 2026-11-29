@@ -3,31 +3,19 @@
 import { memo, useCallback } from 'react'
 import { useGameStore } from '@/app/stores/gameStore'
 import { RESEARCH_NODE_MAP } from '@/constants/research'
-import {
-  formatCountdown,
-  formatCompletionTime,
-  formatPoints,
-  formatPointsShort
-} from '@/lib/format'
-import { useIsCompactViewport } from '@/hooks/useIsCompactViewport'
+import { formatCountdown, formatCompletionTime } from '@/lib/format'
 import ProgressBar from '@/components/ui/ProgressBar'
-import { getEffectiveStudyTime, getOverclockDetails } from '@/lib/researchNodes'
+import { getEffectiveStudyTime } from '@/lib/researchNodes'
 import { getAnomalyBuffScale } from '@/lib/anomalyDefs'
-import {
-  CALIBRATION_NODE_ID,
-  overclockResearch
-} from '@/app/stores/actions/researchActions'
+import { CALIBRATION_NODE_ID } from '@/app/stores/actions/researchActions'
 
 interface Props {
   slotIndex: number
 }
 
 function ActiveNodeDisplay({ slotIndex }: Props) {
-  const isCompact = useIsCompactViewport()
-  const fmt = isCompact ? formatPointsShort : formatPoints
   const slot = useGameStore((s) => s.activeResearchSlots[slotIndex])
   const completedNodes = useGameStore((s) => s.completedResearchNodes)
-  const rp = useGameStore((s) => s.researchPoints)
   const activeAnomalyType = useGameStore((s) => s.activeAnomalyType)
   const anomalyTimeRemaining = useGameStore((s) => s.anomalyTimeRemaining)
   const researchTimersFrozen = useGameStore(
@@ -38,27 +26,6 @@ function ActiveNodeDisplay({ slotIndex }: Props) {
   )
   const buffScale = useGameStore(getAnomalyBuffScale)
   const nodeId = slot?.nodeId ?? null
-
-  const overclockCost = useGameStore(
-    useCallback(
-      (s) =>
-        nodeId
-          ? getOverclockDetails(
-              nodeId,
-              s,
-              s.activeResearchSlots[slotIndex]?.timerRemaining
-            ).cost
-          : 0n,
-      [nodeId, slotIndex]
-    )
-  )
-
-  const secondsReduced = useGameStore(
-    useCallback(
-      (s) => (nodeId ? getOverclockDetails(nodeId, s).secondsReduced : 0),
-      [nodeId]
-    )
-  )
 
   const originalTime = useGameStore(
     useCallback(
@@ -117,14 +84,15 @@ function ActiveNodeDisplay({ slotIndex }: Props) {
   const node = RESEARCH_NODE_MAP[slot.nodeId]
   if (!node) return null
 
+  const totalDuration =
+    slot.totalDuration && slot.totalDuration > 0
+      ? slot.totalDuration
+      : originalTime
   const progress =
-    originalTime > 0 ? Math.max(0, 1 - slot.timerRemaining / originalTime) : 1
+    totalDuration > 0
+      ? Math.min(1, Math.max(0, 1 - slot.timerRemaining / totalDuration))
+      : 1
 
-  const canOverclock = rp >= overclockCost && slot.timerRemaining > 0
-  const actualSecondsReduced = Math.min(
-    secondsReduced,
-    Math.ceil(slot.timerRemaining)
-  )
   const anomalySpeed =
     activeAnomalyType === 'temporal_distortion' ||
     activeAnomalyType === 'fused_chronal_breach'
@@ -177,19 +145,6 @@ function ActiveNodeDisplay({ slotIndex }: Props) {
           <span className="text-xs font-mono font-bold text-(--text-accent)">
             {formatCountdown(slot.timerRemaining)}
           </span>
-          <button
-            onClick={() => overclockResearch(slotIndex)}
-            disabled={!canOverclock}
-            title={`Accelerate study by ${actualSecondsReduced}s`}
-            className={[
-              'px-2 py-0.5 text-[10px] font-mono font-black uppercase rounded border transition-all cursor-pointer select-none',
-              canOverclock
-                ? 'border-cyan-400 bg-cyan-400/20 text-cyan-300 hover:bg-cyan-400 hover:text-[#080c14] shadow-[0_0_8px_rgba(0,240,255,0.3)]'
-                : 'border-(--border-default) bg-(--bg-elevated)/40 text-(--text-secondary)/40 cursor-not-allowed opacity-50'
-            ].join(' ')}
-          >
-            ⚡ Overclock (-{actualSecondsReduced}s) · {fmt(overclockCost)} RP
-          </button>
         </div>
       </div>
 

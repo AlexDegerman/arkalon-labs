@@ -249,7 +249,8 @@ function runAutoResearch(
     if (activeBranches.has(candidateNode.branch)) continue
     if (!isNodeAvailable(candidateId, store)) continue
 
-    const cost = getNodeCost(candidateId, store)
+    const isPrepaid = store.researchTimers?.[candidateId] !== undefined
+    const cost = isPrepaid ? 0n : getNodeCost(candidateId, store)
     if (store.researchPoints >= cost) {
       startResearch(candidateId, true)
       return
@@ -349,9 +350,7 @@ function runAutoModuleBuy(
         cheapestCost = cost
         const capturedI = i
         const capturedType = type
-        const capturedLevel = currentLevel
-        cheapestAction = () =>
-          buyModule(capturedI, capturedType, capturedLevel, true)
+        cheapestAction = () => buyModule(capturedI, capturedType, true)
       }
     }
   }

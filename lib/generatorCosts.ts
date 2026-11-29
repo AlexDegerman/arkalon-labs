@@ -141,7 +141,7 @@ export function maxAffordable(
   const MAX_SEARCH = 10_000_000
   const clampedApprox = Number.isFinite(approx)
     ? Math.min(MAX_SEARCH, Math.max(1, approx))
-    : MAX_AFFORDABLE_FALLBACK(MAX_SEARCH)
+    : MAX_SEARCH
 
   let low = Math.max(1, clampedApprox - 25)
   let high = Math.min(MAX_SEARCH, clampedApprox + 25)
@@ -171,10 +171,6 @@ export function maxAffordable(
   }
 
   return ans
-}
-
-function MAX_AFFORDABLE_FALLBACK(cap: number): number {
-  return cap
 }
 
 // Returns true if the player can afford at least 1 of the given generator

@@ -49,7 +49,7 @@ Production runs automatically without a clicker mechanic. New systems unlock pro
 | System | Features |
 | --- | --- |
 | Equipment | 20 tiers, four classes, bulk purchasing, Century Mutations, generator modules and 10 synergies |
-| Research | 40 standard nodes, 4 infinite nodes, four branches, parallel research and overclocking |
+| Research | 40 standard nodes, 4 infinite nodes, four branches, persistent progression and study queues |
 | Prestige | Three nested tiers, separate currencies, 32 shop upgrades and 12 automation systems |
 | Relics | 20 relics, five rarities, class resonance, loadout presets and deterministic pity protection |
 | Excavation | 8-probe fleet, 5 paced sectors (5m–24h), modular subsystems, batch deployment, probe recall, and 6 veteran ranks |

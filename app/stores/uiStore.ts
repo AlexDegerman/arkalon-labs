@@ -11,7 +11,6 @@ export interface ChallengeCompletePayload {
   maxTiers: number
   restrictionSummary: string
   rewardDescription: string
-  arEarned: number
   targetReached: bigint
   durationSeconds: number
   runRestored: boolean

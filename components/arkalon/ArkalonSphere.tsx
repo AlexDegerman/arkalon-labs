@@ -156,7 +156,7 @@ export default function ArkalonSphere({
 
   return (
     <div
-      className="relative flex items-center justify-center cursor-pointer select-none transition-transform active:scale-95"
+      className={`relative flex items-center justify-center cursor-pointer select-none transition-transform active:scale-95 ${animationClass}`}
       style={{
         width: size,
         height: size,

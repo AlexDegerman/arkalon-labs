@@ -292,12 +292,13 @@ describe('prestigeCalc', () => {
     })
     expect(patch.generators?.every((g) => g.quantity === 0n)).toBe(true)
     expect(patch.synthesizers).toEqual([3, 2, 1, 1])
-    expect(patch.completedResearchNodes).toEqual([])
+    expect(patch.completedResearchNodes).toEqual(['C1', 'C2', 'E1', 'R3'])
     expect(patch.activeResearchSlots).toEqual([
+      { nodeId: 'C3', timerRemaining: 100 },
       { nodeId: null, timerRemaining: 0 }
     ])
-    expect(patch.researchQueue).toEqual([])
-    expect(patch.o6BypassUsed).toBe(false)
+    expect(patch.researchQueue).toEqual(['E2'])
+    expect(patch.o6BypassUsed).toBe(true)
     expect(patch.infiniteResearchLevels).toBeUndefined()
     expect(patch.activeMegaprojectId).toBeNull()
     expect(patch.megaprojectAllocationPercent).toBe(0)
@@ -331,35 +332,18 @@ describe('prestigeCalc', () => {
   })
 
   it('applies Tier I retention and seeding perks and suppresses them for challenges', () => {
-    const persistent = stateWith({ completedResearchNodes: ['R5', 'R7', 'C1'] })
+    const persistent = stateWith({
+      completedResearchNodes: ['R5', 'R7', 'C1', 'C_INF'],
+      infiniteResearchLevels: { C_INF: 5 }
+    })
     const persistentPatch = buildTier1ResetState(persistent, 0)
-    expect(persistentPatch.completedResearchNodes).toContain('R5')
-    expect(persistentPatch.completedResearchNodes).toContain('R7')
-    expect(persistentPatch.completedResearchNodes).not.toContain('C1')
-
-    const memory = stateWith({
-      completedResearchNodes: ['C4', 'E4', 'R4', 'O4', 'C1'],
-      cfUpgrades: cf({ quantum_memory: 1 })
-    })
-    expect(buildTier1ResetState(memory, 0).completedResearchNodes).toEqual([
-      'C4',
-      'E4',
-      'R4'
-    ])
-
-    const mirror = stateWith({
-      completedMegaprojects: ['arkalon_matrix_mirror']
-    })
-    expect(buildTier1ResetState(mirror, 0).completedResearchNodes).toEqual([
+    expect(persistentPatch.completedResearchNodes).toEqual([
+      'R5',
+      'R7',
       'C1',
-      'C2',
-      'E1',
-      'E2',
-      'R1',
-      'R2',
-      'O1',
-      'O2'
+      'C_INF'
     ])
+    expect(persistentPatch.infiniteResearchLevels).toBeUndefined()
 
     const anchored = stateWith({
       arUpgrades: ar({ chronal_anchor: 1 }),
@@ -433,7 +417,13 @@ describe('prestigeCalc', () => {
         arUpgrades: ar({ chronal_anchor: 1 }),
         synthesizers: [4, 3, 2, 1],
         infiniteResearchLevels: { C_INF: 12, R_INF: 30 },
-        completedResearchNodes: ['C1', 'R3'],
+        completedResearchNodes: ['C1', 'R3', 'C_INF', 'R_INF'],
+        activeResearchSlots: [
+          { nodeId: 'C2', timerRemaining: 25 },
+          { nodeId: null, timerRemaining: 0 }
+        ],
+        researchQueue: ['E1'],
+        o6BypassUsed: true,
         challengeRecords: { SC11: { completedTiers: 2, bestRP: 0n } }
       }),
       1,
@@ -446,30 +436,21 @@ describe('prestigeCalc', () => {
     expect(patch.chronalFractures).toBe(8)
     expect(patch.synthesizers).toEqual([0, 0, 0, 0])
     expect(patch.infiniteResearchLevels).toEqual({})
-    expect(patch.completedResearchNodes).toEqual([])
+    expect(patch.completedResearchNodes).toEqual(['C1', 'R3'])
+    expect(patch.activeResearchSlots).toEqual([
+      { nodeId: 'C2', timerRemaining: 25 },
+      { nodeId: null, timerRemaining: 0 }
+    ])
+    expect(patch.researchQueue).toEqual(['E1'])
+    expect(patch.o6BypassUsed).toBe(false)
     expect(patch.resonanceMemoryAR).toBe(310)
     expect(patch.relicSlots).toHaveLength(5)
     expect(patch.relicSlots?.every((s) => s.relicId === null)).toBe(true)
     expect(patch.unlockedRelics).toBeUndefined()
     expect(patch.relicLevels).toBeUndefined()
-
-    const mirrorPatch = buildTier2ResetState(
-      stateWith({ completedMegaprojects: ['arkalon_matrix_mirror'] }),
-      1
-    )
-    expect(mirrorPatch.completedResearchNodes).toEqual([
-      'C1',
-      'C2',
-      'E1',
-      'E2',
-      'R1',
-      'R2',
-      'O1',
-      'O2'
-    ])
   })
 
-  it('resets CF and economic upgrades but keeps QoL automation in buildTier3ResetState', () => {
+  it('resets CF and economic upgrades, keeps QoL automation, and moves Slot 3 to queue in buildTier3ResetState', () => {
     const automation = {
       ...makeInitialState().automation,
       autoBuyBasic: true,
@@ -481,6 +462,13 @@ describe('prestigeCalc', () => {
       arkalonResonance: 250,
       chronalFractures: 12,
       omniSpars: 4,
+      completedResearchNodes: ['C1', 'C2', 'R3', 'C_INF'],
+      activeResearchSlots: [
+        { nodeId: 'C3', timerRemaining: 10 },
+        { nodeId: 'E1', timerRemaining: 20 },
+        { nodeId: 'O1', timerRemaining: 30 }
+      ],
+      researchQueue: ['E2'],
       arUpgrades: ar({
         auto_buy_basic: 1,
         auto_research_queue: 1,
@@ -503,6 +491,12 @@ describe('prestigeCalc', () => {
     expect(patch.chronalFractures).toBe(0)
     expect(patch.omniSpars).toBe(10)
     expect(patch.arkalonResonance).toBe(0)
+    expect(patch.completedResearchNodes).toEqual(['C1', 'C2', 'R3'])
+    expect(patch.activeResearchSlots).toEqual([
+      { nodeId: 'C3', timerRemaining: 10 },
+      { nodeId: 'E1', timerRemaining: 20 }
+    ])
+    expect(patch.researchQueue).toEqual(['O1', 'E2'])
     expect(patch.arUpgrades?.auto_buy_basic).toBe(1)
     expect(patch.arUpgrades?.auto_research_queue).toBe(1)
     expect(patch.arUpgrades?.generator_priming).toBe(0)
@@ -549,57 +543,43 @@ describe('prestigeCalc', () => {
       description: 'Synthetic',
       baseCost: 1_000_000_000,
       maxLevel: 10,
-      currency: 'ar',
       costScaling: 10,
       effectAtLevel: () => ''
     }
+    
     expect(getUpgradeCost(ceilingDef, 3)).toBe(2_000_000_000)
     expect(getUpgradeCost(ceilingDef, 10)).toBe(0)
   })
 
-  it('summarizes resets and retentions per tier including conditional entries', () => {
+  it('summarizes resets and retentions per tier', () => {
     const plain = stateWith()
-    const tier1Plain = getPrestigeResetSummary(1, plain)
-    expect(tier1Plain.resets).toContain('Research Points')
-    expect(tier1Plain.resets).toContain('Generator quantities')
-    expect(tier1Plain.resets).toContain('Megaproject progress')
-    expect(tier1Plain.retains.some((r) => r.includes('R5'))).toBe(false)
-    expect(tier1Plain.retains.some((r) => r.includes('R7'))).toBe(false)
-    expect(tier1Plain.retains.some((r) => r.includes('Quantum Memory'))).toBe(
-      false
-    )
-    expect(tier1Plain.retains.some((r) => r.includes('Matrix Mirror'))).toBe(
-      false
+    const tier1 = getPrestigeResetSummary(1, plain)
+    expect(tier1.resets).toContain('Research Points')
+    expect(tier1.resets).toContain('Generator quantities')
+    expect(tier1.resets).toContain('Megaproject progress')
+    expect(tier1.retains).toContain(
+      'Research progress (nodes, active timers & queue)'
     )
 
-    const perked = stateWith({
-      completedResearchNodes: ['R5', 'R7'],
-      cfUpgrades: cf({ quantum_memory: 1 }),
-      completedMegaprojects: ['arkalon_matrix_mirror']
-    })
-    const tier1Perked = getPrestigeResetSummary(1, perked)
-    expect(tier1Perked.retains.some((r) => r.includes('R5'))).toBe(true)
-    expect(tier1Perked.retains.some((r) => r.includes('R7'))).toBe(true)
-    expect(tier1Perked.retains.some((r) => r.includes('Quantum Memory'))).toBe(
-      true
-    )
-    expect(tier1Perked.retains.some((r) => r.includes('Matrix Mirror'))).toBe(
-      true
-    )
-
-    const tier2 = getPrestigeResetSummary(2, perked)
+    const tier2 = getPrestigeResetSummary(2, plain)
     expect(tier2.resets).toContain('Synthesizers')
     expect(tier2.resets).toContain('Arkalon Resonance balance')
-    expect(tier2.resets).toContain('Infinite research levels')
+    expect(tier2.resets).toContain(
+      'Infinite research levels & O6 bypass charge'
+    )
+    expect(tier2.retains).toContain(
+      'Standard research (C1–O10), active timers & queue'
+    )
     expect(tier2.retains).toContain('Resonance Memory AR floor')
     expect(tier2.retains).toContain('Omni-Spars')
-    expect(tier2.retains.some((r) => r.includes('Matrix Mirror'))).toBe(true)
 
     const tier3 = getPrestigeResetSummary(3, plain)
     expect(tier3.resets).toContain('Chronal Fracture balance')
+    expect(tier3.retains).toContain(
+      'Standard research (C1–O10), active timers & queue'
+    )
     expect(tier3.retains).toContain('Omni-Spar upgrades')
     expect(tier3.retains).toContain('QoL & Automation unlocks')
     expect(tier3.retains).toContain('Completed Megaprojects')
-    expect(tier3.retains.some((r) => r.includes('Matrix Mirror'))).toBe(false)
   })
 })

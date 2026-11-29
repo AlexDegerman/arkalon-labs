@@ -5,7 +5,6 @@ import {
   getEffectiveStudyTime,
   getActiveSlotCount,
   getResearchQueueMax,
-  getOverclockDetails,
   getO6BypassStatus,
   hasParallelResearch,
   hasThirdResearchSlot
@@ -259,6 +258,25 @@ describe('researchNodes and relics', () => {
     expect(
       getNodeCost(
         'C1',
+        stateWith({
+          cfUpgrades: { ...makeInitialState().cfUpgrades, quantum_memory: 1 }
+        })
+      )
+    ).toBe(90n)
+    expect(
+      getNodeCost(
+        'C1',
+        stateWith({
+          cfUpgrades: { ...makeInitialState().cfUpgrades, quantum_memory: 1 },
+          activeChallengeRestrictions: restrictions({
+            prestigeUpgradesDisabled: true
+          })
+        })
+      )
+    ).toBe(100n)
+    expect(
+      getNodeCost(
+        'C1',
         stateWith({ activeAnomalyType: 'arkalon_resonance' })
       )
     ).toBe(100n)
@@ -287,28 +305,38 @@ describe('researchNodes and relics', () => {
     expect(getEffectiveStudyTime('C_INF', stateWith())).toBe(0)
     expect(getEffectiveStudyTime('NOPE', stateWith())).toBe(0)
 
+    const sc2Main = stateWith({
+      challengeRecords: { SC2: { completedTiers: 1, bestRP: 0n } }
+    })
+    expect(getEffectiveStudyTime('C1', sc2Main)).toBeCloseTo(4.5, 6)
+    expect(getEffectiveStudyTime('C2', sc2Main)).toBeCloseTo(54, 6)
+
     const instant = stateWith({
+      activeChallengeId: 'SC1',
       challengeRecords: { SC2: { completedTiers: 1, bestRP: 0n } }
     })
     expect(getEffectiveStudyTime('C1', instant)).toBe(0)
     expect(getEffectiveStudyTime('E1', instant)).toBe(0)
     expect(getEffectiveStudyTime('R1', instant)).toBe(0)
     expect(getEffectiveStudyTime('O1', instant)).toBe(0)
-    expect(getEffectiveStudyTime('C2', instant)).toBe(60)
+    expect(getEffectiveStudyTime('C2', instant)).toBeCloseTo(54, 6)
 
     const stacked = withRelics(
       stateWith({
         completedResearchNodes: ['C2', 'R2', 'O2'],
+        completedMegaprojects: ['arkalon_matrix_mirror'],
         arUpgrades: {
           ...makeInitialState().arUpgrades,
           research_accelerant: 10
         },
         cfUpgrades: {
           ...makeInitialState().cfUpgrades,
-          temporal_compression: 1
+          temporal_compression: 1,
+          quantum_memory: 1
         },
         infiniteResearchLevels: { R_INF: 100 },
         challengeRecords: {
+          SC2: { completedTiers: 3, bestRP: 0n },
           SC3: { completedTiers: 3, bestRP: 0n },
           SC7: { completedTiers: 3, bestRP: 0n },
           AC3: { completedTiers: 3, bestRP: 0n }
@@ -324,8 +352,11 @@ describe('researchNodes and relics', () => {
       0.9 *
       Math.pow(0.97, 10) *
       0.75 *
+      0.8 *
+      0.7 *
       Math.pow(0.99, 100) *
       (1 / 2) *
+      Math.pow(0.9, 3) *
       (1 / 1.45) *
       Math.pow(0.85, 3) *
       Math.pow(0.8, 3) *
@@ -370,7 +401,7 @@ describe('researchNodes and relics', () => {
     ).toBe(10)
   })
 
-  it('resolves research slots, queue capacity and overclock quotes', () => {
+  it('resolves research slots and queue capacity', () => {
     expect(getActiveSlotCount(stateWith())).toBe(1)
     expect(hasParallelResearch(stateWith())).toBe(false)
     expect(
@@ -425,24 +456,6 @@ describe('researchNodes and relics', () => {
         })
       )
     ).toBe(8)
-
-    expect(getOverclockDetails('C2', stateWith())).toEqual({
-      cost: 5_000n,
-      secondsReduced: 15
-    })
-    expect(getOverclockDetails('C2', stateWith(), 60)).toEqual({
-      cost: 5_000n,
-      secondsReduced: 15
-    })
-    expect(getOverclockDetails('C2', stateWith(), 7.5)).toEqual({
-      cost: 2_500n,
-      secondsReduced: 15
-    })
-    expect(getOverclockDetails('C1', stateWith()).secondsReduced).toBe(5)
-    expect(getOverclockDetails('C1', stateWith(), 1).cost).toBe(20n)
-    expect(
-      getOverclockDetails('C1', withRelics(stateWith(), [[14, 100]]), 0.1).cost
-    ).toBe(1n)
   })
 
   it('prices relic dust upgrades and bulk quotes with per-relic level caps', () => {
