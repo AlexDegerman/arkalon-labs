@@ -60,12 +60,7 @@ export default function GamePage() {
       <SettingsPanel />
 
       {/* CRT Scanline Retro Layer */}
-      {crtScanlines && (
-        <div
-          className="pointer-events-none fixed inset-0 z-40 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.3)_50%)] bg-size-[100%_4px] opacity-40 select-none"
-          aria-hidden="true"
-        />
-      )}
+      {crtScanlines && <div className="crt-overlay" aria-hidden="true" />}
 
       {/* PC header */}
       <header className="flex items-center justify-between px-3 sm:px-4 py-2 border-b border-(--border-default) bg-(--bg-surface)/95 backdrop-blur-md shrink-0 z-20">
