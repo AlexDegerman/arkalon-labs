@@ -26,6 +26,8 @@ import { resetCloudState } from '@/app/actions/saveState'
 import { resetTickSession } from '@/app/stores/actions/tickActions'
 import { resetUnlockSessionCaches } from '@/lib/unlockWatcher'
 import { useMusicStore } from '@/app/stores/musicStore'
+import { cancelArkalonSpeech } from '@/lib/arkalonTTS'
+import { useActiveTab } from '@/hooks/useActiveTab'
 
 export const THEME_CONFIG: Record<
   UITheme,
@@ -81,11 +83,16 @@ export const THEME_CONFIG: Record<
 export function applyThemeVariables(theme: UITheme): void {
   if (typeof document === 'undefined') return
   const cfg = THEME_CONFIG[theme] ?? THEME_CONFIG.default
-  document.documentElement.style.setProperty(
-    '--border-accent',
-    cfg.borderAccent
-  )
-  document.documentElement.style.setProperty('--text-accent', cfg.textAccent)
+  if (theme === 'default') {
+    document.documentElement.style.removeProperty('--border-accent')
+    document.documentElement.style.removeProperty('--text-accent')
+  } else {
+    document.documentElement.style.setProperty(
+      '--border-accent',
+      cfg.borderAccent
+    )
+    document.documentElement.style.setProperty('--text-accent', cfg.textAccent)
+  }
   document.documentElement.setAttribute('data-facility-theme', theme)
 }
 
@@ -110,6 +117,7 @@ export default function SettingsPanel() {
   const [justRerolled, setJustRerolled] = useState(false)
   const [isRerolling, startReroll] = useTransition()
   const [exportText, setExportText] = useState('')
+  const [exportCopied, setExportCopied] = useState(false)
   const [importText, setImportText] = useState('')
   const [importOpen, setImportOpen] = useState(false)
   const [importError, setImportError] = useState('')
@@ -119,6 +127,19 @@ export default function SettingsPanel() {
   const [resetConfirm, setResetConfirm] = useState<ConfirmState>('idle')
   const [resetInput, setResetInput] = useState('')
   const resetInputRef = useRef<HTMLInputElement>(null)
+  const cloudSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const exportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    if (settingsPanelOpen) return
+    setExportText('')
+    setExportCopied(false)
+    setImportOpen(false)
+    setImportText('')
+    setImportError('')
+    setResetConfirm('idle')
+    setResetInput('')
+  }, [settingsPanelOpen])
 
   useEffect(() => {
     if (!settingsPanelOpen || playerName) return
@@ -171,9 +192,21 @@ export default function SettingsPanel() {
     const state = useGameStore.getState()
     const b64 = exportSave(state)
     setExportText(b64)
-    try {
-      navigator.clipboard.writeText(b64)
-    } catch {}
+    if (exportTimerRef.current) clearTimeout(exportTimerRef.current)
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(b64)
+        .then(() => {
+          setExportCopied(true)
+          exportTimerRef.current = setTimeout(
+            () => setExportCopied(false),
+            2500
+          )
+        })
+        .catch(() => setExportCopied(false))
+    } else {
+      setExportCopied(false)
+    }
   }
 
   function handleImport() {
@@ -269,8 +302,13 @@ export default function SettingsPanel() {
       }
     } catch {
       setCloudSyncStatus('offline')
+      window.dispatchEvent(new CustomEvent('arkalon_check_version'))
     }
-    setTimeout(() => setCloudSyncStatus('idle'), 3500)
+    if (cloudSyncTimerRef.current) clearTimeout(cloudSyncTimerRef.current)
+    cloudSyncTimerRef.current = setTimeout(
+      () => setCloudSyncStatus('idle'),
+      3500
+    )
   }
 
   function handleDownloadSave() {
@@ -362,6 +400,9 @@ export default function SettingsPanel() {
         activeAlert: null,
         unseenUnlockedTabs: []
       })
+      cancelArkalonSpeech()
+      useActiveTab.getState().setWorkspaceTab('directory')
+      useActiveTab.getState().setMobileTab('lab')
       const music = useMusicStore.getState()
       music.setContext('idle')
       music.setMuted(false)
@@ -403,12 +444,16 @@ export default function SettingsPanel() {
 
   return (
     <div
+      onClick={() => setSettingsPanelOpen(false)}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-xs animate-[fade-in_0.15s_ease-out_both]"
       role="dialog"
       aria-modal="true"
       aria-label="Settings"
     >
-      <div className="card bg-(--bg-elevated) rounded-t-2xl sm:rounded-2xl border border-(--border-default) w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl backdrop-blur-md">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="card bg-(--bg-elevated) rounded-t-2xl sm:rounded-2xl border border-(--border-default) w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl backdrop-blur-md"
+      >
         <div className="h-1.5 w-full shrink-0 bg-linear-to-r from-(--border-accent) via-white to-(--border-accent)" />
 
         <div className="flex items-center justify-between px-4 py-3 border-b border-(--border-default) shrink-0 bg-(--bg-surface)">
@@ -557,7 +602,7 @@ export default function SettingsPanel() {
 
             <div className="flex items-center justify-between text-xs">
               <span className="text-(--text-secondary)">
-                Neon Bloom Bloom Filter:
+                Neon Bloom Filter:
               </span>
               <button
                 onClick={() => updateSetting('neonBloom', !settings.neonBloom)}
@@ -568,7 +613,7 @@ export default function SettingsPanel() {
                     : 'border-(--border-default) bg-(--bg-elevated) text-(--text-secondary)'
                 ].join(' ')}
               >
-                {settings.neonBloom ? 'ENABLED' : 'DISABLED'}
+                {settings.neonBloom ? 'ACTIVE' : 'OFF'}
               </button>
             </div>
 
@@ -685,7 +730,7 @@ export default function SettingsPanel() {
                 onClick={handleExport}
                 className="py-2 text-xs font-mono font-bold rounded-lg border border-(--border-default) bg-(--bg-surface) text-(--text-secondary) hover:border-(--border-accent) hover:text-(--text-primary) transition-all cursor-pointer"
               >
-                {exportText ? 'Copied to Clipboard!' : 'Export Save'}
+                {exportCopied ? 'Copied to Clipboard!' : 'Export Save'}
               </button>
 
               <button
@@ -698,6 +743,17 @@ export default function SettingsPanel() {
                 Import Save
               </button>
             </div>
+
+            {exportText && !exportCopied && (
+              <textarea
+                readOnly
+                value={exportText}
+                onFocus={(e) => e.currentTarget.select()}
+                rows={2}
+                aria-label="Exported save string"
+                className="w-full bg-(--bg-surface) border border-(--border-default) rounded-lg p-2 text-[10px] font-mono text-(--text-primary) resize-none focus:outline-none focus:border-(--border-accent)"
+              />
+            )}
 
             <div className="grid grid-cols-2 gap-2">
               <button
