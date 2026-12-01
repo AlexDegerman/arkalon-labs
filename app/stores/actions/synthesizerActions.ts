@@ -11,7 +11,11 @@ import type { BulkBuyAmount } from '@/constants/game'
 import { playSound } from '@/hooks/useSound'
 import { markUnlocksDirty, markAchievementsDirty } from '@/lib/dirtyFlags'
 
-export function buySynthesizer(index: number, amount: BulkBuyAmount): void {
+export function buySynthesizer(
+  index: number,
+  amount: BulkBuyAmount,
+  silent = false
+): void {
   const store = useGameStore.getState()
   const def = SYNTHESIZERS[index]
   if (!def) return
@@ -34,7 +38,7 @@ export function buySynthesizer(index: number, amount: BulkBuyAmount): void {
     synthesizers: nextSynths
   })
 
-  playSound('purchase')
+  if (!silent) playSound('purchase')
   markUnlocksDirty()
   markAchievementsDirty()
 }

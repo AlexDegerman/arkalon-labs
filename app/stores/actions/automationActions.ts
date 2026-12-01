@@ -178,7 +178,7 @@ function runAutoBuySynthesizers(
     }
   }
   if (cheapestIndex !== -1) {
-    buySynthesizer(cheapestIndex, 1)
+    buySynthesizer(cheapestIndex, 1, true)
   }
 }
 
@@ -388,7 +388,7 @@ function runAutoUpgradeRelics(
   }
 
   if (cheapestId !== -1) {
-    upgradeRelic(cheapestId, 1)
+    upgradeRelic(cheapestId, 1, true)
   }
 }
 

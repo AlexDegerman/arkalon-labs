@@ -257,89 +257,89 @@ export default function RPBanner() {
   const ppsCompact = isCompact || pps >= 1_000_000n
 
   return (
-    <div className="px-3 sm:px-4 py-1.5 sm:py-2.5 border-b border-(--border-default) bg-(--bg-surface)/95 backdrop-blur-md shrink-0 relative">
+    <div className="px-3 sm:px-4 py-1.5 sm:py-2.5 border-b border-(--border-default) bg-(--bg-surface)/95 shrink-0 relative">
       {/* Main RP display */}
       <div className="flex items-center gap-2 sm:gap-3 flex-nowrap relative min-h-8 sm:min-h-9">
-          <div
-            onClick={() => initialized && setShowBreakdown((prev) => !prev)}
-            onKeyDown={(e) => {
-              if (initialized && (e.key === 'Enter' || e.key === ' ')) {
-                e.preventDefault()
-                setShowBreakdown((prev) => !prev)
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            title="Click or tap to view production breakdown"
-            className="flex items-baseline gap-1.5 flex-1 min-w-0 cursor-pointer group select-none"
-          >
-            <span
-              ref={setFitEl}
-              className={[
-                valueTier.cls,
-                'block flex-1 min-w-0 truncate font-black font-mono leading-none tracking-tight whitespace-nowrap group-hover:brightness-125 transition-[filter]'
-              ].join(' ')}
-            >
-              {initialized ? (
-                <AnimatedRPValue
-                  value={researchPoints}
-                  compact={valueCompact}
-                  notationMode={notationMode}
-                />
-              ) : (
-                <span className="text-(--text-secondary)">...</span>
-              )}
-              <span className="text-xs sm:text-sm font-bold text-(--text-secondary) ml-1.5 font-mono">
-                RP
-              </span>
-            </span>
-            {initialized && (
-              <span className="hidden sm:inline shrink-0 text-[11px] font-mono text-(--text-secondary)/45 group-hover:text-(--text-accent) transition-colors">
-                ⓘ
-              </span>
-            )}
-          </div>
-          <div
-            title={initialized ? `+${formatRate(pps)}` : undefined}
-            className={[
-              'flex items-center gap-1.5 px-2 py-0.5 rounded border shrink-0 whitespace-nowrap transition-colors duration-300',
-              anomalyTheme
-                ? `${anomalyTheme.borderColor} ${anomalyTheme.accentBg}`
-                : 'border-(--border-accent)/30 bg-(--border-accent)/10'
-            ].join(' ')}
-            style={
-              anomalyTheme ? { boxShadow: anomalyTheme.glowColor } : undefined
+        <div
+          onClick={() => initialized && setShowBreakdown((prev) => !prev)}
+          onKeyDown={(e) => {
+            if (initialized && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault()
+              setShowBreakdown((prev) => !prev)
             }
+          }}
+          role="button"
+          tabIndex={0}
+          title="Click or tap to view production breakdown"
+          className="flex items-baseline gap-1.5 flex-1 min-w-0 cursor-pointer group select-none"
+        >
+          <span
+            ref={setFitEl}
+            className={[
+              valueTier.cls,
+              'block flex-1 min-w-0 truncate font-black font-mono leading-none tracking-tight whitespace-nowrap group-hover:brightness-125 transition-[filter]'
+            ].join(' ')}
           >
-            <span
-              className={[
-                'w-1.5 h-1.5 rounded-full',
-                anomalyTheme ? anomalyTheme.pingColor : 'bg-(--border-accent)'
-              ].join(' ')}
-            />
-            <span
-              className={[
-                'text-xs sm:text-sm font-mono font-bold',
-                !initialized
-                  ? 'text-(--text-secondary)'
-                  : anomalyTheme
-                    ? anomalyTheme.textClass
-                    : 'text-(--text-accent)'
-              ].join(' ')}
-            >
-              {initialized
-                ? `+${ppsCompact ? `${formatPointsShort(pps)}/s` : formatRate(pps)}`
-                : '+--/sec'}
-            </span>
-            {initialized && activeAnomalyType && anomalyTheme && (
-              <span
-                className={`hidden min-[400px]:inline text-[9px] font-mono font-black ${anomalyTheme.textClass}`}
-              >
-                {getCompactAnomalyReward(activeAnomalyType, anomalyBuffScale)}
-              </span>
+            {initialized ? (
+              <AnimatedRPValue
+                value={researchPoints}
+                compact={valueCompact}
+                notationMode={notationMode}
+              />
+            ) : (
+              <span className="text-(--text-secondary)">...</span>
             )}
-          </div>
+            <span className="text-xs sm:text-sm font-bold text-(--text-secondary) ml-1.5 font-mono">
+              RP
+            </span>
+          </span>
+          {initialized && (
+            <span className="hidden sm:inline shrink-0 text-[11px] font-mono text-(--text-secondary)/45 group-hover:text-(--text-accent) transition-colors">
+              ⓘ
+            </span>
+          )}
         </div>
+        <div
+          title={initialized ? `+${formatRate(pps)}` : undefined}
+          className={[
+            'flex items-center gap-1.5 px-2 py-0.5 rounded border shrink-0 whitespace-nowrap transition-colors duration-300',
+            anomalyTheme
+              ? `${anomalyTheme.borderColor} ${anomalyTheme.accentBg}`
+              : 'border-(--border-accent)/30 bg-(--border-accent)/10'
+          ].join(' ')}
+          style={
+            anomalyTheme ? { boxShadow: anomalyTheme.glowColor } : undefined
+          }
+        >
+          <span
+            className={[
+              'w-1.5 h-1.5 rounded-full',
+              anomalyTheme ? anomalyTheme.pingColor : 'bg-(--border-accent)'
+            ].join(' ')}
+          />
+          <span
+            className={[
+              'text-xs sm:text-sm font-mono font-bold',
+              !initialized
+                ? 'text-(--text-secondary)'
+                : anomalyTheme
+                  ? anomalyTheme.textClass
+                  : 'text-(--text-accent)'
+            ].join(' ')}
+          >
+            {initialized
+              ? `+${ppsCompact ? `${formatPointsShort(pps)}/s` : formatRate(pps)}`
+              : '+--/sec'}
+          </span>
+          {initialized && activeAnomalyType && anomalyTheme && (
+            <span
+              className={`hidden min-[400px]:inline text-[9px] font-mono font-black ${anomalyTheme.textClass}`}
+            >
+              {getCompactAnomalyReward(activeAnomalyType, anomalyBuffScale)}
+            </span>
+          )}
+        </div>
+      </div>
 
       {/* Era badge and secondary telemetry */}
       <div className="flex items-center gap-x-2 gap-y-1 mt-1 sm:mt-1.5 flex-wrap text-xs [@media(max-height:600px)]:hidden">
@@ -484,32 +484,51 @@ export default function RPBanner() {
 
       {showBreakdown && breakdown && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/75 backdrop-blur-xs animate-[fade-in_0.15s_ease-out_both]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-[fade-in_0.15s_ease-out_both]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Production breakdown"
           onClick={() => setShowBreakdown(false)}
         >
           <div
-            className="card max-w-md w-full bg-(--bg-elevated) border border-(--border-accent)/60 rounded-2xl p-4 flex flex-col gap-3 shadow-2xl backdrop-blur-md"
+            className="card max-w-md w-full max-h-[90dvh] overflow-y-auto scrollbar-dark bg-(--bg-elevated) border border-(--border-accent)/60 rounded-2xl p-4 flex flex-col gap-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-(--border-default) pb-2 font-mono">
-              <span className="text-xs font-black uppercase text-(--text-accent) tracking-wider">
-                Telemetry Diagnostics // RP Synthesis
+            <div className="flex items-center justify-between gap-2 border-b border-(--border-default) pb-2 font-mono">
+              <span className="text-xs font-black uppercase text-(--text-accent) tracking-wider truncate">
+                Production Breakdown
               </span>
               <button
                 onClick={() => setShowBreakdown(false)}
-                className="text-xs text-(--text-secondary) hover:text-white px-2 py-0.5 cursor-pointer font-bold"
+                className="text-xs text-(--text-secondary) hover:text-white px-2 py-0.5 cursor-pointer font-bold shrink-0"
               >
                 ✕
               </button>
             </div>
 
-            <div className="flex items-baseline justify-between font-mono bg-(--bg-surface) p-2.5 rounded-xl border border-(--border-default)">
-              <span className="text-[11px] text-(--text-secondary) uppercase">
-                Current Net Output
-              </span>
-              <span className="text-base font-black text-(--text-accent)">
-                {formatRate(breakdown.finalPPS)}
-              </span>
+            <div className="flex flex-col gap-1.5 font-mono bg-(--bg-surface) p-2.5 rounded-xl border border-(--border-default)">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[11px] text-(--text-secondary) uppercase shrink-0">
+                  Research Points
+                </span>
+                <span
+                  className={`text-base font-black text-right ${getAmountColor(researchPoints) || 'text-(--text-primary)'}`}
+                >
+                  {isCompact
+                    ? formatPointsShort(researchPoints)
+                    : formatPoints(researchPoints)}
+                </span>
+              </div>
+              <div className="flex items-baseline justify-between gap-2 pt-1.5 border-t border-(--border-default)/50">
+                <span className="text-[11px] text-(--text-secondary) uppercase shrink-0">
+                  Current Net Output
+                </span>
+                <span className="text-base font-black text-(--text-accent) text-right min-w-0">
+                  {isCompact
+                    ? `${formatPointsShort(breakdown.finalPPS)}/s`
+                    : formatRate(breakdown.finalPPS)}
+                </span>
+              </div>
             </div>
 
             {breakdown.isSoftcapped && (
@@ -524,26 +543,32 @@ export default function RPBanner() {
                 Multipliers & Boosters
               </span>
               <div className="grid grid-cols-2 gap-1.5">
-                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex justify-between gap-1">
-                  <span className="text-(--text-secondary)">Achievements:</span>
-                  <span className="font-bold text-(--status-success) text-right">
+                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex flex-col gap-0.5">
+                  <span className="text-[10px] uppercase tracking-wider text-(--text-secondary)">
+                    Achievements
+                  </span>
+                  <span className="font-bold text-(--status-success)">
                     {breakdown.achievementMultiplier.toFixed(2)}x{' '}
                     <span className="text-[10px] text-(--status-success)/75">
                       (+{breakdown.achievementCount}%)
                     </span>
                   </span>
                 </div>
-                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex justify-between gap-1">
-                  <span className="text-(--text-secondary)">Arkalon Res:</span>
-                  <span className="font-bold text-cyan-300 text-right">
+                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex flex-col gap-0.5">
+                  <span className="text-[10px] uppercase tracking-wider text-(--text-secondary)">
+                    Arkalon Res
+                  </span>
+                  <span className="font-bold text-cyan-300">
                     {breakdown.arMultiplier.toFixed(2)}x{' '}
                     <span className="text-[10px] text-cyan-300/75">
                       ({breakdown.arCounted}/{breakdown.arCap})
                     </span>
                   </span>
                 </div>
-                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex justify-between">
-                  <span className="text-(--text-secondary)">Relics:</span>
+                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex flex-col gap-0.5">
+                  <span className="text-[10px] uppercase tracking-wider text-(--text-secondary)">
+                    Relics
+                  </span>
                   <span className="font-bold text-amber-300">
                     {breakdown.relicMultiplier > 1
                       ? `${breakdown.relicMultiplier.toFixed(2)}x`
@@ -552,20 +577,26 @@ export default function RPBanner() {
                         : '1.00x'}
                   </span>
                 </div>
-                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex justify-between">
-                  <span className="text-(--text-secondary)">Challenges:</span>
+                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex flex-col gap-0.5">
+                  <span className="text-[10px] uppercase tracking-wider text-(--text-secondary)">
+                    Challenges
+                  </span>
                   <span className="font-bold text-purple-300">
                     {breakdown.challengeMultiplier.toFixed(2)}x
                   </span>
                 </div>
-                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex justify-between">
-                  <span className="text-(--text-secondary)">Priming (AR):</span>
+                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex flex-col gap-0.5">
+                  <span className="text-[10px] uppercase tracking-wider text-(--text-secondary)">
+                    Priming (AR)
+                  </span>
                   <span className="font-bold text-white">
                     {breakdown.primingMultiplier.toFixed(2)}x
                   </span>
                 </div>
-                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex justify-between">
-                  <span className="text-(--text-secondary)">Exponent:</span>
+                <div className="p-2 rounded-lg bg-(--bg-surface) border border-(--border-default) flex flex-col gap-0.5">
+                  <span className="text-[10px] uppercase tracking-wider text-(--text-secondary)">
+                    Exponent
+                  </span>
                   <span className="font-bold text-(--text-accent)">
                     ^{(1 + breakdown.exponentBonus).toFixed(2)}
                   </span>

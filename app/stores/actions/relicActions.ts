@@ -131,7 +131,8 @@ export function unequipRelic(relicId: number): void {
 // Upgrades a relic using artifact dust (supports 1, 10, or 'max')
 export function upgradeRelic(
   relicId: number,
-  amount: number | 'max' = 1
+  amount: number | 'max' = 1,
+  silent = false
 ): void {
   const store = useGameStore.getState()
 
@@ -157,7 +158,7 @@ export function upgradeRelic(
     }
   }))
 
-  playSound('purchase')
+  if (!silent) playSound('purchase')
 
   // Relic level changes affect production
   useGameStore.getState().recalcPPS()
