@@ -142,36 +142,6 @@
   --liquid-glow: rgba(203, 213, 225, 0.3);
 }
 
-/* Mid Tier: 10^12 - 10^48 RP */
-[data-tier="mid"] {
-  --bg-primary: #090918;
-  --bg-surface: #101228;
-  --bg-elevated: #171b38;
-  --border-default: #282d54;
-  --border-accent: #8b5cf6;
-  --text-primary: #f0edff;
-  --text-secondary: #9a94bd;
-  --text-accent: #c084fc;
-  --glow-primary: rgba(139, 92, 246, 0.3);
-  --glow-accent: rgba(236, 72, 153, 0.35);
-  --status-locked: #5b557c;
-}
-
-/* High Tier: > 10^48 RP */
-[data-tier="high"] {
-  --bg-primary: #04020a;
-  --bg-surface: #0a0515;
-  --bg-elevated: #140b28;
-  --border-default: #2d184f;
-  --border-accent: #ff00dc;
-  --text-primary: #ffffff;
-  --text-secondary: #baa6d4;
-  --text-accent: #fef08a;
-  --glow-primary: rgba(255, 0, 220, 0.35);
-  --glow-accent: rgba(0, 240, 255, 0.45);
-  --status-locked: #4b3068;
-}
-
 /* 3. Base Styles (Viewport Defense with Subtle Radar Grid) */
 html,
 body {

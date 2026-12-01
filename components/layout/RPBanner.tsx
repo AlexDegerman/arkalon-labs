@@ -11,7 +11,6 @@ import {
   getAmountColor
 } from '@/lib/format'
 import { getCurrentEra } from '@/lib/eraThresholds'
-import { useProgressionTier } from '@/hooks/useProgressionTier'
 import { useIsCompactViewport } from '@/hooks/useIsCompactViewport'
 import {
   getARCap,
@@ -214,8 +213,6 @@ export default function RPBanner() {
   const trophyPoints =
     peakLifetimePoints > researchPoints ? peakLifetimePoints : researchPoints
 
-  // Apply data-tier attribute to <html> based on lifetime points
-  useProgressionTier(trophyPoints)
   const era = getCurrentEra(trophyPoints)
   const eraColorClass = getAmountColor(trophyPoints)
 
