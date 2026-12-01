@@ -29,8 +29,8 @@ function AnomalyStatusPip() {
     anomalyStatusLabel = 'Anomaly: Syncing...'
   } else if (activeAnomaly) {
     anomalyStatusLabel = `Anomaly: ${formatCountdown(anomalyTimeRemaining)}`
-  } else if (o3Complete) {
-    anomalyStatusLabel = `Next anomaly: ${formatCountdown(timeToNextCheck)}`
+  } else if (o3Complete && timeToNextCheck <= 10) {
+    anomalyStatusLabel = `Incoming: ${formatCountdown(timeToNextCheck)}`
   } else {
     anomalyStatusLabel = 'Anomaly: Standby'
   }
@@ -42,8 +42,8 @@ function AnomalyStatusPip() {
           'w-2 h-2 rounded-full shrink-0',
           activeAnomaly
             ? 'bg-red-500'
-            : o3Complete
-              ? 'bg-(--border-accent)'
+            : o3Complete && timeToNextCheck <= 10
+              ? 'bg-(--border-accent) animate-pulse'
               : 'bg-(--status-locked)'
         ].join(' ')}
       />
@@ -105,7 +105,7 @@ export function ParticleColliderButton() {
     <button
       onClick={() => setConfirmFire(true)}
       disabled={!canSynthesize}
-      title={`Synthesize an immediate anomaly event using ${colliderCost.toLocaleString()} Artifact Dust`}
+      title={`Generate an immediate anomaly event using ${colliderCost.toLocaleString()} Artifact Dust`}
       className={[
         'col-span-2 w-full py-1.5 px-2.5 text-[11px] font-mono font-bold rounded-lg border transition-all uppercase tracking-wider flex items-center justify-center gap-1.5',
         canSynthesize
@@ -115,8 +115,8 @@ export function ParticleColliderButton() {
     >
       <span>
         {activeAnomaly
-          ? '⚡ Particle Collider // Surge Active'
-          : `⚡ Particle Collider (${colliderCost.toLocaleString()} Dust)`}
+          ? '⚡ Generate Anomaly // Anomaly Active'
+          : `⚡ Generate Anomaly (${colliderCost.toLocaleString()} Dust)`}
       </span>
     </button>
   )
