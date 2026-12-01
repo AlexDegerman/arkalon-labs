@@ -3,7 +3,6 @@
 import LeftColumn from '@/components/layout/LeftColumn'
 import CenterColumn from '@/components/layout/CenterColumn'
 import RightColumn from '@/components/layout/RightColumn'
-import FooterBar from '@/components/layout/FooterBar'
 import MobileScreen from '@/components/layout/MobileScreen'
 import MobileNav from '@/components/layout/MobileNav'
 import FacilityAlertQueue from '@/components/ui/FacilityAlertQueue'
@@ -115,7 +114,6 @@ export default function GamePage() {
       <MobileScreen />
       <MobileNav />
 
-      <FooterBar />
     </div>
   )
 }

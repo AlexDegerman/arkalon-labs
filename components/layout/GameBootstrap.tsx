@@ -5,7 +5,6 @@ import { useGameStore } from '@/app/stores/gameStore'
 import { useGameLoop } from '@/hooks/useGameLoop'
 import { useTabGuard } from '@/hooks/useTabGuard'
 import { useSaveGame } from '@/hooks/useSaveGame'
-import FooterBarLive from '@/components/layout/FooterBarLive'
 import { useInactiveTabDetection } from '@/hooks/useInactiveTabDetection'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import { useBGM } from '@/hooks/useBGM'
@@ -108,6 +107,5 @@ export default function GameBootstrap() {
     )
   }
 
-  // Render the live footer overlay that shows dynamic save status
-  return <FooterBarLive lastSaveLabel={lastSaveLabel} saveStatus={saveStatus} />
+  return null
 }
