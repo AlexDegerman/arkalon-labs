@@ -525,13 +525,13 @@ export default function SettingsPanel() {
             <div className="flex flex-col sm:flex-row gap-2 pt-1 font-mono">
               <a
                 href={`https://network.rpsleague.fi/settings?tab=identity&returnTo=${encodeURIComponent(returnUrl)}`}
-                className="flex-1 inline-flex items-center justify-center rounded-lg bg-(--border-accent)/10 border border-(--border-accent)/40 px-3 py-2 text-xs font-semibold text-(--text-accent) hover:bg-(--border-accent)/20 transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center rounded-lg bg-(--border-accent)/10 border border-(--border-accent)/40 px-3 py-2 text-xs font-semibold text-(--text-accent) hover:bg-(--border-accent)/20 transition-colors cursor-pointer whitespace-nowrap"
               >
                 Reveal Recovery Code ↗
               </a>
               <a
                 href={`https://network.rpsleague.fi/settings?tab=restore&returnTo=${encodeURIComponent(returnUrl)}`}
-                className="flex-1 inline-flex items-center justify-center rounded-lg border border-(--border-default) px-3 py-2 text-xs font-semibold text-(--text-primary) hover:border-(--border-accent) hover:text-(--text-accent) transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center rounded-lg border border-(--border-default) px-3 py-2 text-xs font-semibold text-(--text-primary) hover:border-(--border-accent) hover:text-(--text-accent) transition-colors cursor-pointer whitespace-nowrap"
               >
                 Restore Account ↗
               </a>
