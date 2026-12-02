@@ -798,10 +798,24 @@ export function deserialiseState(raw: unknown): GameState {
     operationEpochStartMs = Math.max(0, parseNum(s.operationEpochStartMs, 0))
   }
 
+  const rawParsedRP = parseBigInt(s.researchPoints, initial.researchPoints)
+  const costMult = parsedChallengeRestrictions?.generatorCostMultiplier ?? 1
+  const minRequiredRP = 35n * BigInt(Math.max(1, Math.round(costMult)))
+  const healedRP =
+    resolvedChallengeId &&
+    generators.every((g) => g.quantity === 0n) &&
+    costMult > 1 &&
+    rawParsedRP < minRequiredRP
+      ? minRequiredRP
+      : rawParsedRP
+
   return {
     ...initial,
-    researchPoints: parseBigInt(s.researchPoints, initial.researchPoints),
-    lifetimePoints: parseBigInt(s.lifetimePoints, initial.lifetimePoints),
+    researchPoints: healedRP,
+    lifetimePoints:
+      parseBigInt(s.lifetimePoints, initial.lifetimePoints) < healedRP
+        ? healedRP
+        : parseBigInt(s.lifetimePoints, initial.lifetimePoints),
     arkalonResonance: Math.min(
       Number.MAX_SAFE_INTEGER,
       Math.max(0, Math.floor(parseNum(s.arkalonResonance, 0)))
