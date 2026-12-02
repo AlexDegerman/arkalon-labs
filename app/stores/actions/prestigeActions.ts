@@ -17,7 +17,8 @@ import {
   AR_UPGRADES,
   CF_UPGRADES,
   OS_UPGRADES,
-  getUpgradeCost
+  getUpgradeCost,
+  getPrestigeMaxAffordable
 } from '@/lib/prestigeUpgradeDefs'
 import { checkResearchSlotExpansion } from '@/lib/unlockWatcher'
 import { dispatchPrestigeComplete } from '@/lib/dialogueDispatcher'
@@ -199,7 +200,8 @@ export function triggerTierIII(): void {
 // Prestige upgrade purchase action
 export function buyPrestigeUpgrade(
   upgradeId: string,
-  currency: 'ar' | 'cf' | 'os'
+  currency: 'ar' | 'cf' | 'os',
+  amount: number | 'max' = 1
 ): void {
   const store = useGameStore.getState()
   if (store.activeChallengeRestrictions?.prestigeUpgradesDisabled) return
@@ -216,11 +218,6 @@ export function buyPrestigeUpgrade(
     store.osUpgrades.the_automated_lab <= 0
   )
     return
-  if (
-    upgradeId === 'automated_singular_synthesis' &&
-    store.osUpgrades.automated_timeline_severance <= 0
-  )
-    return
 
   // Get current level from appropriate slice
   const currentLevel = arDef
@@ -233,19 +230,29 @@ export function buyPrestigeUpgrade(
 
   if (currentLevel >= def.maxLevel) return
 
-  const cost = getUpgradeCost(def, currentLevel)
-
-  // Check currency
-  if (currency === 'ar' && store.arkalonResonance < cost) return
-  if (currency === 'cf' && store.chronalFractures < cost) return
-  if (currency === 'os' && store.omniSpars < cost) return
+  const balance =
+    currency === 'ar'
+      ? store.arkalonResonance
+      : currency === 'cf'
+        ? store.chronalFractures
+        : store.omniSpars
+  const maxLevels = getPrestigeMaxAffordable(def, currentLevel, balance)
+  const levels =
+    amount === 'max'
+      ? maxLevels
+      : Math.min(amount, def.maxLevel - currentLevel, maxLevels)
+  if (levels <= 0) return
+  let totalCost = 0
+  for (let l = 0; l < levels; l++) {
+    totalCost += getUpgradeCost(def, currentLevel + l)
+  }
 
   // Deduct currency and increment level
   useGameStore.setState((s) => {
-    const newLevel = currentLevel + 1
+    const newLevel = currentLevel + levels
     if (currency === 'ar') {
       return {
-        arkalonResonance: s.arkalonResonance - cost,
+        arkalonResonance: s.arkalonResonance - totalCost,
         arUpgrades: { ...s.arUpgrades, [upgradeId]: newLevel },
         // Activate automation if relevant upgrade purchased
         automation:
@@ -257,7 +264,7 @@ export function buyPrestigeUpgrade(
       }
     } else if (currency === 'cf') {
       return {
-        chronalFractures: s.chronalFractures - cost,
+        chronalFractures: s.chronalFractures - totalCost,
         cfUpgrades: { ...s.cfUpgrades, [upgradeId]: newLevel },
         automation:
           upgradeId === 'auto_module_buyer'
@@ -270,7 +277,7 @@ export function buyPrestigeUpgrade(
       }
     } else {
       return {
-        omniSpars: s.omniSpars - cost,
+        omniSpars: s.omniSpars - totalCost,
         osUpgrades: { ...s.osUpgrades, [upgradeId]: newLevel },
         automation:
           upgradeId === 'auto_dyson_swarm'

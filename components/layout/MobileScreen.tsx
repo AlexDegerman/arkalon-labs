@@ -106,9 +106,17 @@ export default function MobileScreen() {
   )
 
   useEffect(() => {
-    if (mobileTab === 'research' && workspaceTab === 'directory') {
-      setWorkspaceTab('research')
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const sync = () => {
+      if (desktop.matches) return
+      const s = useActiveTab.getState()
+      if (s.mobileTab === 'research' && s.workspaceTab === 'directory') {
+        setWorkspaceTab('research')
+      }
     }
+    sync()
+    desktop.addEventListener('change', sync)
+    return () => desktop.removeEventListener('change', sync)
   }, [mobileTab, workspaceTab, setWorkspaceTab])
 
   return (

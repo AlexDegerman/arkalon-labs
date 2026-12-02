@@ -75,8 +75,7 @@ const DEFAULT_OS_UPGRADES: OSUpgrades = {
   exponential_catalyst: 0,
   the_automated_lab: 0,
   automated_timeline_severance: 0,
-  auto_dyson_swarm: 0,
-  automated_singular_synthesis: 0
+  auto_dyson_swarm: 0
 }
 
 const DEFAULT_AUTOMATION: AutomationState = {
@@ -86,7 +85,6 @@ const DEFAULT_AUTOMATION: AutomationState = {
   autoResearchQueue: false,
   autoPrestigeTierI: false,
   autoPrestigeTierII: false,
-  autoPrestigeTierIII: false,
   autoEquipRelic: false,
   autoUpgradeRelics: false,
   autoLaunchProbe: false,

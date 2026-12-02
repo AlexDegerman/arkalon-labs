@@ -24,10 +24,8 @@ import {
   buildTier1ResetState,
   calculateARGain,
   calculateCFGain,
-  calculateOSGain,
   canPrestigeTier1,
-  canPrestigeTier2,
-  canPrestigeTier3
+  canPrestigeTier2
 } from '@/lib/prestigeCalc'
 import {
   AUTO_PRESTIGE_COUNTDOWN_SECONDS,
@@ -40,7 +38,7 @@ import { checkMegaprojectCompletion } from './megaprojectActions'
 import { handleResearchCompletions } from './researchActions'
 import { checkChallengeCompletion } from './challengeActions'
 import { tickAutomation } from './automationActions'
-import { triggerTierI, triggerTierII, triggerTierIII } from './prestigeActions'
+import { triggerTierI, triggerTierII } from './prestigeActions'
 import type { GameState } from '@/types/game'
 import { playSound } from '@/hooks/useSound'
 import { getAnomalyBuffScale } from '@/lib/anomalyDefs'
@@ -341,7 +339,6 @@ export function tick(): void {
   if (
     latestStore.automation.autoPrestigeTierI ||
     latestStore.automation.autoPrestigeTierII ||
-    latestStore.automation.autoPrestigeTierIII ||
     latestStore.activeChallengeRestrictions?.autoPrestigeIntervalSeconds != null
   ) {
     checkAutoPrestige(latestStore)
@@ -353,7 +350,7 @@ export function tick(): void {
 
 // Auto-prestige countdown & run-stall tracking state
 let autoPrestigeCountdown = 0
-let autoPrestigeTier: 1 | 2 | 3 | 0 = 0
+let autoPrestigeTier: 1 | 2 | 0 = 0
 let stallTrackedRunTime = -1
 let stallWindowStartSec = 0
 let stallWindowBasePPS = 0n
@@ -419,7 +416,7 @@ function checkAutoPrestige(store: GameState): void {
   }
 
   // Determine which tier to auto-prestige
-  let targetTier: 1 | 2 | 3 | 0 = 0
+  let targetTier: 1 | 2 | 0 = 0
   const runElapsed = store.stats.currentRunSeconds ?? 0
 
   // Protect active Megaprojects from Auto-Prestige resets (hold Dyson when toggled or finishable within 5m)
@@ -464,24 +461,11 @@ function checkAutoPrestige(store: GameState): void {
     return
   }
 
-  const holdTier2ForHigher =
-    (store.autoPrestigeWaitForHigher ?? true) &&
-    store.automation.autoPrestigeTierIII &&
-    (store.osUpgrades.automated_singular_synthesis ?? 0) > 0
-
   // Minimum 15-second run duration prevents infinite instant-reset loops with Chronal Anchor
   if (runElapsed >= 15) {
     if (
-      store.automation.autoPrestigeTierIII &&
-      (store.osUpgrades.automated_singular_synthesis ?? 0) > 0 &&
-      canPrestigeTier3(store) &&
-      calculateOSGain(store) >= Math.max(1, store.autoPrestigeTargetOS ?? 10)
-    ) {
-      targetTier = 3
-    } else if (
       store.automation.autoPrestigeTierII &&
       store.osUpgrades.automated_timeline_severance > 0 &&
-      !holdTier2ForHigher &&
       canPrestigeTier2(store) &&
       calculateCFGain(store) >= Math.max(1, store.autoPrestigeTargetCF ?? 10)
     ) {
@@ -569,9 +553,7 @@ function checkAutoPrestige(store: GameState): void {
     autoPrestigeTier = 0
     autoPrestigeCountdown = AUTO_PRESTIGE_COUNTDOWN_SECONDS
     ui.setAutoPrestigePending(0, 0)
-    if (targetTier === 3) {
-      triggerTierIII()
-    } else if (targetTier === 2) {
+    if (targetTier === 2) {
       triggerTierII()
     } else {
       triggerTierI()

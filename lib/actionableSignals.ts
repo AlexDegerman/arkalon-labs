@@ -37,7 +37,8 @@ import {
   AR_UPGRADES,
   CF_UPGRADES,
   OS_UPGRADES,
-  getUpgradeCost
+  getUpgradeCost,
+  getPrestigeMaxUpgradeInfo
 } from '@/lib/prestigeUpgradeDefs'
 
 export type ActionSignalMap = Partial<Record<WorkspaceTab, string>>
@@ -162,18 +163,12 @@ export function getWorkspaceActionSignals(state: GameState): ActionSignalMap {
         const canBuyOS =
           state.stats.totalPrestigesTier3 > 0 &&
           OS_UPGRADES.some((u) => {
-            if (
-              u.id === 'automated_timeline_severance' &&
-              state.osUpgrades.the_automated_lab <= 0
-            ) {
-              return false
-            }
-            if (
-              u.id === 'automated_singular_synthesis' &&
-              state.osUpgrades.automated_timeline_severance <= 0
-            ) {
-              return false
-            }
+          if (
+            u.id === 'automated_timeline_severance' &&
+            state.osUpgrades.the_automated_lab <= 0
+          ) {
+            return false
+          }
             const lvl = state.osUpgrades[u.id] ?? 0
             return lvl < u.maxLevel && state.omniSpars >= getUpgradeCost(u, lvl)
           })

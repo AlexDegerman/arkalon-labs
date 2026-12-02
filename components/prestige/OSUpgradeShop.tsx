@@ -43,14 +43,8 @@ export default function OSUpgradeShop() {
           const requiresAutomatedLab =
             def.id === 'automated_timeline_severance' &&
             (osUpgrades.the_automated_lab ?? 0) === 0
-          const requiresTimelineSeverance =
-            def.id === 'automated_singular_synthesis' &&
-            (osUpgrades.automated_timeline_severance ?? 0) === 0
-          const missingPrereq =
-            requiresAutomatedLab || requiresTimelineSeverance
-          const prereqLabel = requiresAutomatedLab
-            ? 'Prerequisite: The Automated Lab'
-            : 'Prerequisite: Automated Timeline Severance'
+          const missingPrereq = requiresAutomatedLab
+          const prereqLabel = 'Prerequisite: The Automated Lab'
 
           return (
             <div

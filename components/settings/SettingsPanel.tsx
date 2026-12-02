@@ -24,7 +24,10 @@ import {
 } from '@/lib/dirtyFlags'
 import { resetCloudState } from '@/app/actions/saveState'
 import { resetTickSession } from '@/app/stores/actions/tickActions'
-import { resetUnlockSessionCaches } from '@/lib/unlockWatcher'
+import {
+  resetUnlockSessionCaches,
+  syncSessionAfterImport
+} from '@/lib/unlockWatcher'
 import { useMusicStore } from '@/app/stores/musicStore'
 import { cancelArkalonSpeech } from '@/lib/arkalonTTS'
 import { useActiveTab } from '@/hooks/useActiveTab'
@@ -224,7 +227,7 @@ export default function SettingsPanel() {
     }
 
     useGameStore.getState().applyState(loaded)
-    resetUnlockSessionCaches()
+    syncSessionAfterImport(useGameStore.getState())
     resetTickSession()
     resetDirtyFlags()
     setNotationMode(loaded.settings.notationMode)
@@ -259,8 +262,8 @@ export default function SettingsPanel() {
     useUIStore.getState().pushAlert({
       priority: 2,
       variant: 'info',
-      title: 'Save Imported',
-      message: 'Save state restored successfully.',
+      title: 'Import Complete',
+      message: 'Save state restored.',
       autoDismissMs: 2500
     })
   }

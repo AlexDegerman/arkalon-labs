@@ -45,11 +45,6 @@ export const AUTOMATION_FEATURES: AutomationFeatureDef[] = [
       'Auto-executes Tier II prestiges when the threshold is reached.'
   },
   {
-    id: 'autoPrestigeTierIII',
-    label: 'Auto-Prestige Tier III',
-    description: 'Auto-executes Tier III prestiges when available.'
-  },
-  {
     id: 'autoEquipRelic',
     label: 'Auto-Equip Relic',
     description:

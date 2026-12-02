@@ -295,15 +295,6 @@ export const OS_UPGRADES: PrestigeUpgradeDef<keyof OSUpgrades>[] = [
     baseCost: 12,
     maxLevel: 1,
     effectAtLevel: (l) => (l > 0 ? 'Auto Dyson Swarm' : 'Not purchased')
-  },
-  {
-    id: 'automated_singular_synthesis',
-    label: 'Automated Singular Synthesis',
-    description:
-      'Auto-executes Tier III prestiges (requires Automated Timeline Severance).',
-    baseCost: 30,
-    maxLevel: 1,
-    effectAtLevel: (l) => (l > 0 ? 'Auto Tier III prestige' : 'Not purchased')
   }
 ]
 
@@ -321,4 +312,44 @@ export function getUpgradeCost(
   }
   if (def.maxLevel <= 1) return def.baseCost
   return def.baseCost * (currentLevel + 1)
+}
+
+// Returns how many additional levels the balance can afford and their total cost
+export function getPrestigeMaxUpgradeInfo(
+  def: PrestigeUpgradeDef,
+  currentLevel: number,
+  balance: number
+): { levels: number; cost: number } {
+  let level = currentLevel
+  let remaining = balance
+  let levels = 0
+  let cost = 0
+  while (level < def.maxLevel) {
+    const next = getUpgradeCost(def, level)
+    if (next <= 0 || remaining < next) break
+    remaining -= next
+    cost += next
+    level++
+    levels++
+  }
+  return { levels, cost }
+}
+
+// Returns how many additional levels the current balance can afford
+export function getPrestigeMaxAffordable(
+  def: PrestigeUpgradeDef,
+  currentLevel: number,
+  balance: number
+): number {
+  let level = currentLevel
+  let remaining = balance
+  let count = 0
+  while (level < def.maxLevel) {
+    const cost = getUpgradeCost(def, level)
+    if (cost <= 0 || remaining < cost) break
+    remaining -= cost
+    level++
+    count++
+  }
+  return count
 }

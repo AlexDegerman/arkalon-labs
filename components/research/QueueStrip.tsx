@@ -133,7 +133,7 @@ export default function QueueStrip() {
                 <span className="text-xs font-mono font-bold text-(--text-secondary) w-4 shrink-0">
                   {idx + 1}.
                 </span>
-                <span className="text-xs text-(--text-primary) font-medium flex-1 leading-tight wrap-break-word">
+                <span className="text-xs text-(--text-primary) font-medium flex-1 min-w-0 leading-tight wrap-break-word">
                   {node.label}
                 </span>
                 <span

@@ -18,10 +18,6 @@ export default function AutomationPanel() {
   )
   const autoPrestigeRatio = useGameStore((s) => s.autoPrestigeRatio ?? 2)
   const autoPrestigeTargetCF = useGameStore((s) => s.autoPrestigeTargetCF ?? 10)
-  const autoPrestigeTargetOS = useGameStore((s) => s.autoPrestigeTargetOS ?? 10)
-  const autoPrestigeWaitForHigher = useGameStore(
-    (s) => s.autoPrestigeWaitForHigher ?? true
-  )
   const autoPrestigeHoldForDyson = useGameStore(
     (s) => s.autoPrestigeHoldForDyson ?? false
   )
@@ -47,8 +43,6 @@ export default function AutomationPanel() {
         return osUpgrades.the_automated_lab > 0
       case 'autoPrestigeTierII':
         return osUpgrades.automated_timeline_severance > 0
-      case 'autoPrestigeTierIII':
-        return (osUpgrades.automated_singular_synthesis ?? 0) > 0
       case 'autoEquipRelic':
         return (challengeRecords['AC6']?.completedTiers ?? 0) > 0
       case 'autoUpgradeRelics':
@@ -138,8 +132,10 @@ export default function AutomationPanel() {
               >
                 <span
                   className={[
-                    'absolute top-0.5 w-4 h-4 rounded-full bg-black transition-transform',
-                    enabled ? 'translate-x-5' : 'translate-x-0.5'
+                    'absolute top-0.5 left-0.5 w-4 h-4 rounded-full transition-all',
+                    enabled
+                      ? 'translate-x-4.5 bg-black'
+                      : 'translate-x-0 bg-(--text-secondary)'
                   ].join(' ')}
                 />
               </button>
@@ -254,52 +250,6 @@ export default function AutomationPanel() {
                 className="w-24 bg-(--bg-elevated) border border-(--border-default) px-2 py-0.5 rounded text-right font-bold text-sky-300 focus:outline-none focus:border-sky-400"
               />
             </div>
-          )}
-
-          {(osUpgrades.automated_singular_synthesis ?? 0) > 0 && (
-            <>
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-(--border-default)/50 text-[11px]">
-                <span className="text-(--text-secondary)">
-                  Target OS Yield:
-                </span>
-                <input
-                  type="number"
-                  min={1}
-                  max={1000000}
-                  value={autoPrestigeTargetOS}
-                  onChange={(e) =>
-                    useGameStore.setState({
-                      autoPrestigeTargetOS: Math.max(
-                        1,
-                        Number(e.target.value) || 1
-                      )
-                    })
-                  }
-                  className="w-24 bg-(--bg-elevated) border border-(--border-default) px-2 py-0.5 rounded text-right font-bold text-amber-300 focus:outline-none focus:border-amber-400"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-(--border-default)/50 text-[11px]">
-                <span className="text-(--text-secondary)">
-                  Hold Tier II when T3 active:
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    useGameStore.setState({
-                      autoPrestigeWaitForHigher: !autoPrestigeWaitForHigher
-                    })
-                  }
-                  className={[
-                    'px-2 py-0.5 rounded border text-[10px] font-bold cursor-pointer',
-                    autoPrestigeWaitForHigher
-                      ? 'border-(--status-success) bg-(--status-success)/15 text-(--status-success)'
-                      : 'border-(--border-default) bg-(--bg-elevated) text-(--text-secondary)'
-                  ].join(' ')}
-                >
-                  {autoPrestigeWaitForHigher ? 'HOLD T2' : 'ALLOW T2'}
-                </button>
-              </div>
-            </>
           )}
 
           <div className="flex items-center justify-between gap-2 pt-1 border-t border-(--border-default)/50 text-[11px]">

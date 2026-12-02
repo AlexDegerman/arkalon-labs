@@ -117,7 +117,6 @@ export interface OSUpgrades {
   the_automated_lab: number // 0 or 1
   automated_timeline_severance: number // 0 or 1
   auto_dyson_swarm: number // 0 or 1
-  automated_singular_synthesis: number // 0 or 1
 }
 
 // Automation feature toggles
@@ -128,7 +127,6 @@ export interface AutomationState {
   autoResearchQueue: boolean
   autoPrestigeTierI: boolean
   autoPrestigeTierII: boolean
-  autoPrestigeTierIII: boolean
   autoEquipRelic: boolean
   autoUpgradeRelics: boolean
   autoLaunchProbe: boolean

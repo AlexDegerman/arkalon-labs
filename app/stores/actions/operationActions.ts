@@ -30,7 +30,7 @@ export function retuneCosmicEpoch(cycleNumber: number): void {
     return
   }
   useGameStore.setState({ manualOperationCycle: cycle.cycleNumber })
-  playSound('success')
+  playSound('click')
 
   useUIStore.getState().pushAlert({
     priority: 1,

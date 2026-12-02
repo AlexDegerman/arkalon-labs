@@ -605,3 +605,62 @@ export function resetUnlockSessionCaches(): void {
   victoryTriggeredThisSession = false
   lastUnlockTimestamp = 0
 }
+
+// Silently reconciles an imported save so progression watchers treat it as already announced
+export function syncSessionAfterImport(state: GameState): void {
+  alertedThisSession.clear()
+  awardedThisSession.clear()
+  announcedEras.clear()
+  firedBeats.clear()
+  alertedTier2Available = false
+  alertedTier3Available = false
+  victoryTriggeredThisSession = false
+  lastUnlockTimestamp = 0
+
+  const unlocks = { ...state.unlocks }
+  for (const key of UNLOCK_ORDER) {
+    if (unlocks[key] || UNLOCK_CONDITIONS[key](state)) {
+      unlocks[key] = true
+      alertedThisSession.add(key)
+    }
+  }
+
+  const achievements = [...state.achievements]
+  for (const achievement of ACHIEVEMENTS) {
+    const earned = achievements.includes(achievement.id)
+    if (earned || achievement.condition(state)) {
+      if (!earned) achievements.push(achievement.id)
+      awardedThisSession.add(achievement.id)
+    }
+  }
+
+  const beats = [...state.tutorial.tutorialBeatsCompleted]
+  for (const era of ERA_THRESHOLDS) {
+    if (era.era <= 1 || state.lifetimePoints < era.threshold) continue
+    announcedEras.add(era.era)
+    const beat = `era_${era.era}`
+    if (!beats.includes(beat)) beats.push(beat)
+  }
+  if (state.stats.totalPrestigesTier2 === 0 && canPrestigeTier2(state)) {
+    alertedTier2Available = true
+    if (!beats.includes('tier2_ready')) beats.push('tier2_ready')
+  }
+  if (state.stats.totalPrestigesTier3 === 0 && canPrestigeTier3(state)) {
+    alertedTier3Available = true
+    if (!beats.includes('tier3_ready')) beats.push('tier3_ready')
+  }
+  const hasO10 =
+    state.completedResearchNodes.includes('O10') ||
+    Boolean(state.stats.o10EverCompleted)
+  if (state.lifetimePoints >= 10n ** 162n && hasO10) {
+    victoryTriggeredThisSession = true
+    if (!beats.includes('endgame_victory')) beats.push('endgame_victory')
+  }
+  for (const beat of beats) firedBeats.add(beat)
+
+  useGameStore.setState((s) => ({
+    unlocks,
+    achievements,
+    tutorial: { ...s.tutorial, tutorialBeatsCompleted: beats }
+  }))
+}

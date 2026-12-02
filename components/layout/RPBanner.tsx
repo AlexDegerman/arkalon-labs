@@ -203,8 +203,7 @@ export default function RPBanner() {
       automation: {
         ...s.automation,
         ...(tier === 1 ? { autoPrestigeTierI: false } : {}),
-        ...(tier === 2 ? { autoPrestigeTierII: false } : {}),
-        ...(tier === 3 ? { autoPrestigeTierIII: false } : {})
+        ...(tier === 2 ? { autoPrestigeTierII: false } : {})
       }
     }))
     useUIStore.getState().setAutoPrestigePending(0, 0)
