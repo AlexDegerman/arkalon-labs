@@ -144,9 +144,18 @@ export async function getOrCreateLabsPlayer() {
       )
     }
 
+    const resolvedName =
+      nickname ?? existing.rows[0]?.display_name ?? 'Director'
+    if (process.env.NODE_ENV !== 'test') {
+      const status = existing.rows.length === 0 ? 'new' : 'returning'
+      console.log(
+        `[labs] [boot] ${resolvedName} (${coreId!.slice(0, 8)}) ${status}`
+      )
+    }
+
     return {
       coreId: coreId!,
-      displayName: nickname ?? existing.rows[0]?.display_name ?? 'Director'
+      displayName: resolvedName
     }
   } finally {
     client.release()

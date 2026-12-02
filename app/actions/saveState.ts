@@ -4,6 +4,7 @@ import 'server-only'
 import { cookies } from 'next/headers'
 import pool from '@/lib/db'
 import type { SerializedSave } from '@/lib/saveGame'
+import { formatPointsCompact } from '@/lib/format'
 
 interface SavePayload {
   save: SerializedSave
@@ -309,6 +310,16 @@ export async function saveState(payload: SavePayload): Promise<{
     )
 
     recordSave(playerId)
+    if (process.env.NODE_ENV !== 'test') {
+      const gens = (save.generators ?? []).reduce(
+        (sum, g) => sum + BigInt(g.quantity || '0'),
+        0n
+      )
+      const t1 = save.stats?.totalPrestigesTier1 ?? 0
+      console.log(
+        `[labs] [save] ${playerId.slice(0, 8)} rp=${formatPointsCompact(cpBigInt)} pps=${formatPointsCompact(ppsBigInt)}/s gens=${formatPointsCompact(gens)} p1=${t1}`
+      )
+    }
     return { success: true }
   } catch (err) {
     const code = (err as { code?: string })?.code
