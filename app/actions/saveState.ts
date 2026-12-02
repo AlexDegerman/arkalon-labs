@@ -157,6 +157,16 @@ export async function saveState(payload: SavePayload): Promise<{
 
   const client = await pool.connect()
   try {
+    // Self-heal missing player rows: root SSO cookie may originate from another app
+    const knownName = (
+      globalThis as unknown as { arkalonPlayerNames?: Map<string, string> }
+    ).arkalonPlayerNames?.get(playerId)
+    await client.query(
+      `INSERT INTO players (id, display_name, created_at, last_seen_at)
+        VALUES ($1, $2, now(), now())
+        ON CONFLICT (id) DO NOTHING`,
+      [playerId, knownName ?? 'Director']
+    )
     await client.query(
       `INSERT INTO game_states (
         player_id, updated_at, current_points, lifetime_points,

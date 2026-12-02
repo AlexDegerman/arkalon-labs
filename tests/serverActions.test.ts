@@ -248,22 +248,26 @@ describe('server actions', () => {
   it('upserts a valid save and rate limits an immediate repeat', async () => {
     const playerId = freshUuid()
     login(playerId)
-
     const first = await saveState(basePayload())
     expect(first).toEqual({ success: true })
     expect(mockPool.connect).toHaveBeenCalledTimes(1)
-    expect(mockClient.query).toHaveBeenCalledTimes(1)
-
-    const [sql, params] = mockClient.query.mock.calls[0] as [string, unknown[]]
+    expect(mockClient.query).toHaveBeenCalledTimes(2)
+    const [ensureSql, ensureParams] = mockClient.query.mock.calls[0] as [
+      string,
+      unknown[]
+    ]
+    expect(ensureSql).toContain('INSERT INTO players')
+    expect(ensureSql).toContain('ON CONFLICT (id) DO NOTHING')
+    expect(ensureParams).toEqual([playerId, 'Director'])
+    const [sql, params] = mockClient.query.mock.calls[1] as [string, unknown[]]
     expect(sql).toContain('INSERT INTO game_states')
     expect(sql).toContain('ON CONFLICT (player_id) DO UPDATE')
     expect(params).toHaveLength(23)
     expect(params[0]).toBe(playerId)
     expect(mockClient.release).toHaveBeenCalledTimes(1)
-
     const second = await saveState(basePayload())
     expect(second).toEqual({ success: false, error: 'Rate limited' })
-    expect(mockClient.query).toHaveBeenCalledTimes(1)
+    expect(mockClient.query).toHaveBeenCalledTimes(2)
     expect(mockClient.release).toHaveBeenCalledTimes(1)
   })
 
