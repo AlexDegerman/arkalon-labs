@@ -146,6 +146,11 @@ export async function getOrCreateLabsPlayer() {
 
     const resolvedName =
       nickname ?? existing.rows[0]?.display_name ?? 'Director'
+    const nameMap = ((
+      globalThis as unknown as { arkalonPlayerNames?: Map<string, string> }
+    ).arkalonPlayerNames ??= new Map())
+    nameMap.set(coreId!, resolvedName)
+
     if (process.env.NODE_ENV !== 'test') {
       const status = existing.rows.length === 0 ? 'new' : 'returning'
       console.log(

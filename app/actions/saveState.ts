@@ -311,13 +311,17 @@ export async function saveState(payload: SavePayload): Promise<{
 
     recordSave(playerId)
     if (process.env.NODE_ENV !== 'test') {
+      const nameMap = (
+        globalThis as unknown as { arkalonPlayerNames?: Map<string, string> }
+      ).arkalonPlayerNames
+      const displayName = nameMap?.get(playerId) ?? playerId.slice(0, 8)
       const gens = (save.generators ?? []).reduce(
         (sum, g) => sum + BigInt(g.quantity || '0'),
         0n
       )
       const t1 = save.stats?.totalPrestigesTier1 ?? 0
       console.log(
-        `[labs] [save] ${playerId.slice(0, 8)} rp=${formatPointsCompact(cpBigInt)} pps=${formatPointsCompact(ppsBigInt)}/s gens=${formatPointsCompact(gens)} p1=${t1}`
+        `[labs] [save] ${displayName} (${playerId.slice(0, 8)}) rp=${formatPointsCompact(cpBigInt)} pps=${formatPointsCompact(ppsBigInt)}/s gens=${formatPointsCompact(gens)} p1=${t1}`
       )
     }
     return { success: true }
