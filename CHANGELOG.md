@@ -2,6 +2,12 @@
 
 All notable changes to the platform will be documented in this file.
 
+## [1.0.1] - AC5 Challenge bugfix (02.12.2026)
+
+### Fixed
+
+- **AC5 Challenge Bootstrap:** Fixed a starting capital hardlock when entering Advanced Challenge AC5 (Module Overload), where the 10x generator cost multiplier made the initial Research Desk unaffordable with baseline starting RP. Challenge entry now scales initial RP by any active generator cost multiplier, allowing players to purchase their first two desks and begin generation.
+
 ## [1.0.0] - Facility Launch (23.11.2026)
 
 ### Added

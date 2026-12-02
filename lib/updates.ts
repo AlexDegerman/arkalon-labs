@@ -8,6 +8,14 @@ export interface UpdateEntry {
 // Version history for the UpdateModal and Updates page.
 export const UPDATES: UpdateEntry[] = [
   {
+    id: 'v1.0.1-patch',
+    version: '1.0.1',
+    date: '02.12.2026',
+    changes: [
+      'Resolved a critical hardlock in Advanced Challenge AC5 (Module Overload) where the 10x cost multiplier prevented purchasing the initial Research Desk. Starting RP in challenge simulations now scales with active generator cost multipliers.',
+    ]
+  },
+  {
     id: 'v1.0.0-launch',
     version: '1.0.0',
     date: '23.11.2026',

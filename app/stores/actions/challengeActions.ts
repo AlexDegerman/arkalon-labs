@@ -151,6 +151,11 @@ export function enterChallenge(challengeId: string): void {
     }
   }
 
+  const costMultBn = BigInt(
+    Math.max(1, Math.round(restrictions.generatorCostMultiplier ?? 1))
+  )
+  const baseStartingRP = (resetPatch.researchPoints ?? 35n) * costMultBn
+
   const needsResearchBootstrap =
     restrictions.productionOnlyWhileResearching &&
     !restrictions.techMatrixDisabled
@@ -158,15 +163,14 @@ export function enterChallenge(challengeId: string): void {
     (store.challengeRecords['SC2']?.completedTiers ?? 0) >= 1
   const bootstrapRP = needsResearchBootstrap
     ? sc2InstantTier1
-      ? 6_000n
-      : 200n
-    : resetPatch.researchPoints
+      ? 6_000n * costMultBn
+      : 200n * costMultBn
+    : baseStartingRP
 
   useGameStore.setState((s) => ({
     ...resetPatch,
-    ...(needsResearchBootstrap
-      ? { researchPoints: bootstrapRP, lifetimePoints: bootstrapRP }
-      : {}),
+    researchPoints: bootstrapRP,
+    lifetimePoints: bootstrapRP,
     completedResearchNodes: initialCompletedNodes,
     probes: [],
     settings: s.settings,
@@ -240,6 +244,11 @@ export function enterSandboxChallenge(
     }
   }
 
+  const costMultBn = BigInt(
+    Math.max(1, Math.round(restrictions.generatorCostMultiplier ?? 1))
+  )
+  const baseStartingRP = (resetPatch.researchPoints ?? 35n) * costMultBn
+
   const needsResearchBootstrap =
     restrictions.productionOnlyWhileResearching &&
     !restrictions.techMatrixDisabled
@@ -247,15 +256,14 @@ export function enterSandboxChallenge(
     (store.challengeRecords['SC2']?.completedTiers ?? 0) >= 1
   const bootstrapRP = needsResearchBootstrap
     ? sc2InstantTier1
-      ? 6_000n
-      : 200n
-    : resetPatch.researchPoints
+      ? 6_000n * costMultBn
+      : 200n * costMultBn
+    : baseStartingRP
 
   useGameStore.setState((s) => ({
     ...resetPatch,
-    ...(needsResearchBootstrap
-      ? { researchPoints: bootstrapRP, lifetimePoints: bootstrapRP }
-      : {}),
+    researchPoints: bootstrapRP,
+    lifetimePoints: bootstrapRP,
     completedResearchNodes: initialCompletedNodes,
     probes: [],
     settings: s.settings,
