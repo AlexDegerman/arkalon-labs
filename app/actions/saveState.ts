@@ -320,8 +320,11 @@ export async function saveState(payload: SavePayload): Promise<{
         0n
       )
       const t1 = save.stats?.totalPrestigesTier1 ?? 0
+      const t2 = save.stats?.totalPrestigesTier2 ?? 0
+      const t3 = save.stats?.totalPrestigesTier3 ?? 0
+      const ts = new Date().toISOString()
       console.log(
-        `[labs] [save] ${displayName} (${playerId.slice(0, 8)}) rp=${formatPointsCompact(cpBigInt)} pps=${formatPointsCompact(ppsBigInt)}/s gens=${formatPointsCompact(gens)} p1=${t1}`
+        `[${ts}] [labs] [save] ${displayName} (${playerId.slice(0, 8)}) rp=${formatPointsCompact(cpBigInt)} pps=${formatPointsCompact(ppsBigInt)}/s gens=${formatPointsCompact(gens)} p=${t1}/${t2}/${t3}`
       )
     }
     return { success: true }

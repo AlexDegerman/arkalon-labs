@@ -153,8 +153,9 @@ export async function getOrCreateLabsPlayer() {
 
     if (process.env.NODE_ENV !== 'test') {
       const status = existing.rows.length === 0 ? 'new' : 'returning'
+      const ts = new Date().toISOString()
       console.log(
-        `[labs] [boot] ${resolvedName} (${coreId!.slice(0, 8)}) ${status}`
+        `[${ts}] [labs] [boot] ${resolvedName} (${coreId!.slice(0, 8)}) ${status}`
       )
     }
 
