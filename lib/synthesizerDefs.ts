@@ -1,6 +1,7 @@
 import type { GameState } from '@/types/game'
 import type { FeatureKey } from '@/lib/featureRegistry'
 import { getCurrentEra } from '@/lib/eraThresholds'
+import { OPERATION_SEAL_CAP } from '@/lib/operationDefs'
 
 export interface SynthesizerDefinition {
   index: number
@@ -47,24 +48,24 @@ export const SYNTHESIZERS: SynthesizerDefinition[] = [
     id: 'telemetry_array',
     name: 'Cosmic Telemetry Array',
     description:
-      '+2 Operation Points/min per unit for the Operations Artifact Shop (3x faster during Operation Anomalies).',
+      '+0.8 Operation Points/min base (diminishes past 25 units; 2x during Operation Anomalies).',
     unlockFeature: 'anomalousOperations',
     baseCost: 25_000_000n,
     growthFactor: 1.45,
     dustPerMin: 0,
-    opPerMin: 2
+    opPerMin: 0.8
   },
   {
     index: 3,
     id: 'entropic_crucible',
     name: 'Entropic Crucible',
     description:
-      '+35 Dust/min, +10 Operation Points/min, and +25% output to all Synthesizers per unit.',
+      '+35 Dust/min, +3 Operation Points/min base (diminishes past 10), and tapered +25% Synthesizer boost.',
     unlockFeature: 'megaprojects',
     baseCost: 10n ** 12n,
     growthFactor: 1.55,
     dustPerMin: 35.0,
-    opPerMin: 10
+    opPerMin: 3
   }
 ]
 
@@ -154,6 +155,43 @@ export function getDustGlobalMultiplier(
   return eraDustMult * swarmDustMult * relicMasterMult
 }
 
+export function getEffectiveArrayUnits(count: number): number {
+  const c = Math.max(0, count)
+  const tier1 = Math.min(25, c)
+  const tier2 = Math.min(25, Math.max(0, c - 25)) * 0.5
+  const tier3 = Math.max(0, c - 50) * 0.25
+  return tier1 + tier2 + tier3
+}
+
+export function getEffectiveCrucibleUnits(count: number): number {
+  const c = Math.max(0, count)
+  const tier1 = Math.min(10, c)
+  const tier2 = Math.min(15, Math.max(0, c - 10)) * 0.5
+  const tier3 = Math.max(0, c - 25) * 0.25
+  return tier1 + tier2 + tier3
+}
+
+export function getCrucibleMultiplier(count: number): number {
+  const c = Math.max(0, count)
+  return (
+    1 +
+    0.25 * Math.min(10, c) +
+    0.05 * Math.min(20, Math.max(0, c - 10)) +
+    0.01 * Math.max(0, c - 30)
+  )
+}
+
+export function getOPGlobalMultiplier(
+  state: Pick<GameState, 'operationSeals' | 'operationArtifactsUnlocked'>
+): number {
+  const seals = Math.min(OPERATION_SEAL_CAP, state.operationSeals ?? 0)
+  const sealMult = 1 + 0.05 * seals
+  const anchorMult = state.operationArtifactsUnlocked?.includes('epoch_anchor')
+    ? 1.15
+    : 1
+  return sealMult * anchorMult
+}
+
 export function getSynthesizerRates(state: GameState): SynthesizerRates {
   if (isSynthesizersDisabled(state)) {
     return {
@@ -168,9 +206,9 @@ export function getSynthesizerRates(state: GameState): SynthesizerRates {
   const counts = state.synthesizers ?? [0, 0, 0, 0]
   const opsActive = state.unlocks.anomalousOperations
 
-  const crucibleMult = 1 + 0.25 * (counts[3] ?? 0)
+  const crucibleMult = getCrucibleMultiplier(counts[3] ?? 0)
   const opAnomalyMult = state.activeAnomalyType?.startsWith('operation_')
-    ? 3
+    ? 2
     : 1
 
   const rawDustPerMin =
@@ -180,14 +218,16 @@ export function getSynthesizerRates(state: GameState): SynthesizerRates {
 
   let rawOpPerMin = 0
   if (opsActive) {
+    const effectiveArrays = getEffectiveArrayUnits(counts[2] ?? 0)
+    const effectiveCrucibles = getEffectiveCrucibleUnits(counts[3] ?? 0)
     rawOpPerMin =
-      (counts[2] ?? 0) * SYNTHESIZERS[2].opPerMin * opAnomalyMult +
-      (counts[3] ?? 0) * SYNTHESIZERS[3].opPerMin
+      effectiveArrays * SYNTHESIZERS[2].opPerMin * opAnomalyMult +
+      effectiveCrucibles * SYNTHESIZERS[3].opPerMin
   }
 
   const dustPerMin =
     rawDustPerMin * crucibleMult * getDustGlobalMultiplier(state)
-  const opPerMin = rawOpPerMin * crucibleMult
+  const opPerMin = rawOpPerMin * crucibleMult * getOPGlobalMultiplier(state)
 
   return {
     dustPerMin,

@@ -13,6 +13,8 @@ import {
   getRawAnomalyDuration
 } from '@/lib/anomalyDefs'
 import { getColliderCost } from '@/lib/synthesizerDefs'
+import { OPERATION_ANOMALY_ACCELERATION_MS } from '@/lib/operationDefs'
+import { advanceOperationEpochs } from './operationActions'
 import type { AnomalyType } from '@/types/game'
 import {
   markUnlocksDirty,
@@ -85,6 +87,7 @@ export function completeAnomaly(): void {
   const store = useGameStore.getState()
   if (!store.activeAnomalyType) return
 
+  const isOperationAnomaly = store.activeAnomalyType.startsWith('operation_')
   const allDefs = [
     ...ANOMALY_DEFINITIONS,
     ...OPERATION_ANOMALY_DEFINITIONS,
@@ -96,11 +99,23 @@ export function completeAnomaly(): void {
     activeAnomalyType: null,
     anomalyTimeRemaining: 0,
     anomalySpawnRawDuration: 0,
+    ...(isOperationAnomaly &&
+    s.unlocks.anomalousOperations &&
+    s.operationEpochStartMs > 0
+      ? {
+          operationEpochStartMs:
+            s.operationEpochStartMs - OPERATION_ANOMALY_ACCELERATION_MS
+        }
+      : {}),
     stats: {
       ...s.stats,
       totalAnomaliesResolved: s.stats.totalAnomaliesResolved + 1
     }
   }))
+
+  if (isOperationAnomaly) {
+    advanceOperationEpochs()
+  }
 
   if (store.stats.totalAnomaliesResolved + 1 >= 10) {
     awardRelic(6)

@@ -58,7 +58,8 @@ const DRAWER_ITEMS: DrawerItem[] = [
     id: 'operations',
     label: 'Operations',
     icon: '◉',
-    blurb: 'Global 90-day cycles',
+    blurb:
+      '3-day cosmic epochs in random rotation; ride them for permanent rewards.',
     featureKey: 'anomalousOperations'
   },
   {

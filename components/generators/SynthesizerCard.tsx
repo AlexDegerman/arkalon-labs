@@ -9,7 +9,11 @@ import {
   getSynthesizerCost,
   getSynthesizerCostToBuyN,
   getSynthesizerMaxAffordable,
-  getDustGlobalMultiplier
+  getDustGlobalMultiplier,
+  getCrucibleMultiplier,
+  getEffectiveArrayUnits,
+  getEffectiveCrucibleUnits,
+  getOPGlobalMultiplier
 } from '@/lib/synthesizerDefs'
 import { FEATURE_MAP } from '@/lib/featureRegistry'
 import {
@@ -119,6 +123,10 @@ function SynthesizerCard({ synthesizerIndex, bulkAmount }: Props) {
   const quantity = useGameStore((s) => s.synthesizers?.[synthesizerIndex] ?? 0)
   const crucibleQty = useGameStore((s) => s.synthesizers?.[3] ?? 0)
   const dustGlobalMult = useGameStore(getDustGlobalMultiplier)
+  const operationSeals = useGameStore((s) => s.operationSeals ?? 0)
+  const operationArtifactsUnlocked = useGameStore(
+    (s) => s.operationArtifactsUnlocked
+  )
   const opAnomalyActive = useGameStore((s) =>
     Boolean(s.activeAnomalyType?.startsWith('operation_'))
   )
@@ -187,12 +195,22 @@ function SynthesizerCard({ synthesizerIndex, bulkAmount }: Props) {
     )
   }
 
-  const crucibleMult = 1 + 0.25 * crucibleQty
-  const opMult = synthesizerIndex === 2 && opAnomalyActive ? 3 : 1
+  const crucibleMult = getCrucibleMultiplier(crucibleQty)
+  const opGlobalMult = getOPGlobalMultiplier({
+    operationSeals,
+    operationArtifactsUnlocked
+  })
+  const opMult = synthesizerIndex === 2 && opAnomalyActive ? 2 : 1
+  const effectiveQty =
+    synthesizerIndex === 2
+      ? getEffectiveArrayUnits(quantity)
+      : synthesizerIndex === 3
+        ? getEffectiveCrucibleUnits(quantity)
+        : quantity
   const totalDustPerMin =
     def.dustPerMin * quantity * crucibleMult * dustGlobalMult
   const totalOpPerMin = opsUnlocked
-    ? def.opPerMin * quantity * crucibleMult * opMult
+    ? def.opPerMin * effectiveQty * crucibleMult * opMult * opGlobalMult
     : 0
 
   return (
@@ -253,7 +271,7 @@ function SynthesizerCard({ synthesizerIndex, bulkAmount }: Props) {
             {totalOpPerMin > 0 && (
               <span className="text-cyan-300 font-bold">
                 +{formatPerMin(totalOpPerMin)} PTS
-                {synthesizerIndex === 2 && opAnomalyActive && ' (3x)'}
+                {synthesizerIndex === 2 && opAnomalyActive && ' (2x)'}
               </span>
             )}
             {synthesizerIndex === 1 && (

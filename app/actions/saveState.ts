@@ -280,8 +280,14 @@ export async function saveState(payload: SavePayload): Promise<{
         JSON.stringify({
           points: save.currentOperationPoints ?? 0,
           artifactsUnlocked: save.operationArtifactsUnlocked ?? [],
-          currentCycle: save.currentOperationCycle ?? 1,
-          manualCycle: save.manualOperationCycle ?? null,
+          epochStartMs: save.operationEpochStartMs ?? 0,
+          phase: save.operationPhase ?? 1,
+          queue: save.operationPhaseQueue ?? [2, 3, 4],
+          rotationMissed: save.operationRotationMissed ?? 0,
+          epochArrayActive: Boolean(save.operationEpochArrayActive),
+          completions: save.operationPhaseCompletions ?? [0, 0, 0, 0],
+          seals: save.operationSeals ?? 0,
+          pointsInvested: save.operationPointsInvested ?? 0,
           cosmicAttunementLevel: save.cosmicAttunementLevel ?? 0,
           cosmicTemporalLevel: save.cosmicTemporalLevel ?? 0
         }),

@@ -607,4 +607,15 @@ describe('offlineCalc', () => {
     expect(challengePatch.challengeActiveSeconds).toBe(60)
     expect(challengePatch.researchPoints).toBe(135n)
   })
+
+  it('doubles telemetry array OP yield during operation anomalies offline', () => {
+    const state = stateWith({
+      unlocks: { ...makeInitialState().unlocks, anomalousOperations: true },
+      synthesizers: [0, 0, 1, 0],
+      activeAnomalyType: 'operation_gravity_sink',
+      anomalyTimeRemaining: 600
+    })
+    const payload = run(state, 600, 1)
+    expect(payload.operationPointsEarned).toBe(16)
+  })
 })

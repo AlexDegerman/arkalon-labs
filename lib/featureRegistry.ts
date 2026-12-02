@@ -99,7 +99,7 @@ export const FEATURE_REGISTRY: FeatureDefinition[] = [
     key: 'anomalousOperations',
     label: 'Anomalous Operations',
     description:
-      '90-day cosmic observation epochs. Generate Operation Points with Cosmic Telemetry Arrays to buy permanent artifacts and passive boosts.',
+      '3-day cosmic epochs in random rotation; ride them for permanent rewards.',
     unlockHint: 'Perform your first Prestige reset to activate.',
     workspaceTab: 'operations'
   },

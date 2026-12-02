@@ -16,6 +16,7 @@ import { getRelicSlotCount } from './relicDefs'
 import { getActiveSlotCount, getResearchQueueMax } from './researchNodes'
 import { getCountedAR } from './productionEngine'
 import { bigIntLog10 } from './format'
+import { OPERATION_PHASE_CAP } from './operationDefs'
 
 function getR8Amplification(state: GameState): number {
   if (
@@ -65,6 +66,20 @@ export function calculateARGain(state: GameState): number {
   // Dimensional Veteran achievement capstone: +10% AR
   if (state.achievements?.includes('prestige_50')) {
     ar = Math.floor(ar * 1.1)
+  }
+
+  // Operations Phase 4 commitment: +5% AR gain per completion
+  const p4Completions = Math.min(
+    OPERATION_PHASE_CAP,
+    state.operationPhaseCompletions?.[3] ?? 0
+  )
+  if (p4Completions > 0) {
+    const ephemerisMult = state.operationArtifactsUnlocked.includes(
+      'omega_ephemeris'
+    )
+      ? 2
+      : 1
+    ar = Math.floor(ar * Math.pow(1.05, p4Completions * ephemerisMult))
   }
 
   ar = Math.floor(ar * getR8Amplification(state))
@@ -191,9 +206,6 @@ export function buildTier1ResetState(
     // Reset currencies
     researchPoints: startingRP,
     lifetimePoints: startingRP,
-
-    // Reset manual epoch retuning per prestige run
-    manualOperationCycle: null,
 
     // Reset generators (retain module levels); persist synthesizers across Tier I & EC3 collapses
     generators: retainedGenerators,

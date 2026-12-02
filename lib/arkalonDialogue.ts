@@ -192,9 +192,19 @@ export const DIALOGUE_LIBRARY: Record<string, string> = {
 
   // Operation events
   operation_started:
-    'Global operation cycle active. Operation anomalies now grant exclusive points on completion.',
+    'Cosmic epoch rotation active. Survive 3-day phases with Telemetry Arrays online for permanent rewards.',
   operation_artifact_acquired:
-    'Operation artifact integrated. Permanent enhancement applied.'
+    'Operation artifact integrated. Permanent enhancement applied.',
+  operation_epoch_1:
+    'Epoch shifted to Chrono-Freeze Flux. Temporal resonance accelerating research vectors.',
+  operation_epoch_2:
+    'Epoch shifted to Solar Flare Overload. Stellar emissions amplifying energy generators.',
+  operation_epoch_3:
+    'Epoch shifted to Gravity Sink Collapse. Spatial compression boosting facility output.',
+  operation_epoch_4:
+    'Epoch shifted to Matrix Inversion. Harmonic polarity amplifying Arkalon Resonance.',
+  operation_seal:
+    'Full four-phase rotation sustained without interruption. Harmonic Seal forged.'
 }
 
 // Click response IDs in rotation order

@@ -25,6 +25,7 @@ import { dispatchPrestigeComplete } from '@/lib/dialogueDispatcher'
 import { markUnlocksDirty } from '@/lib/dirtyFlags'
 import { playSound } from '@/hooks/useSound'
 import { awardRelic } from './relicActions'
+import { dispatchOperationStart } from '@/lib/dialogueDispatcher'
 
 // Prestige actions
 
@@ -61,7 +62,7 @@ export function triggerTierI(): void {
     automation: s.automation,
     currentOperationPoints: s.currentOperationPoints,
     operationArtifactsUnlocked: s.operationArtifactsUnlocked,
-    currentOperationCycle: s.currentOperationCycle,
+    ...(firstPrestige ? { operationEpochStartMs: Date.now() } : {}),
     cfUpgrades: s.cfUpgrades,
     osUpgrades: s.osUpgrades,
     chronalFractures: s.chronalFractures,
@@ -89,11 +90,12 @@ export function triggerTierI(): void {
 
   if (firstPrestige) {
     useUIStore.getState().markTabUnseen('operations')
+    dispatchOperationStart()
     useUIStore.getState().pushAlert({
       priority: 2,
       variant: 'unlock',
       title: 'Anomalous Operations Active',
-      message: 'Macroscopic observation epoch has synchronized.',
+      message: '3-day cosmic epoch rotation has initialized.',
       autoDismissMs: 5000
     })
   }
@@ -117,7 +119,6 @@ export function triggerTierII(): void {
     automation: s.automation,
     currentOperationPoints: s.currentOperationPoints,
     operationArtifactsUnlocked: s.operationArtifactsUnlocked,
-    currentOperationCycle: s.currentOperationCycle,
     arUpgrades: s.arUpgrades,
     cfUpgrades: s.cfUpgrades,
     osUpgrades: s.osUpgrades,
@@ -167,7 +168,6 @@ export function triggerTierIII(): void {
     automation: resetPatch.automation ?? s.automation,
     currentOperationPoints: s.currentOperationPoints,
     operationArtifactsUnlocked: s.operationArtifactsUnlocked,
-    currentOperationCycle: s.currentOperationCycle,
     osUpgrades: s.osUpgrades,
     challengeRecords: s.challengeRecords,
     completedMegaprojects: s.completedMegaprojects,

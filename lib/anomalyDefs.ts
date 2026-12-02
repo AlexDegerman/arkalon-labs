@@ -118,15 +118,16 @@ function weightedRandom(defs: AnomalyDefinition[]): AnomalyDefinition {
 }
 
 // Selects the next anomaly to spawn
-// 20% chance of active cycle operation anomaly when operations are unlocked
+// 20% (25% with Phase Prism) chance of active epoch operation anomaly
 // 20% chance of fused anomaly in Era 5+ (>= 10^60 lifetime RP)
 export function selectNextAnomaly(state: GameState): AnomalyDefinition {
   const opsUnlocked = state.unlocks.anomalousOperations
+  const opChance = state.operationArtifactsUnlocked.includes('phase_prism')
+    ? 0.25
+    : 0.2
 
-  if (opsUnlocked && Math.random() < 0.2) {
-    const effectiveCycleNumber =
-      state.manualOperationCycle ?? state.currentOperationCycle
-    const currentCycle = getCurrentCycle(effectiveCycleNumber)
+  if (opsUnlocked && Math.random() < opChance) {
+    const currentCycle = getCurrentCycle(state.operationPhase)
     const cycleDef = OPERATION_ANOMALY_DEFINITIONS.find(
       (d) => d.type === currentCycle.anomalyType
     )
@@ -205,6 +206,14 @@ export function getRawAnomalyDuration(
     duration += 3 * sc5Tiers
   }
 
+  // Phase Prism artifact: +10s to operation anomalies
+  if (
+    def.type.startsWith('operation_') &&
+    state.operationArtifactsUnlocked.includes('phase_prism')
+  ) {
+    duration += 10
+  }
+
   // Reality Warden achievement capstone: +10s anomaly duration
   if (state.achievements?.includes('anomaly_50')) {
     duration += 10
@@ -249,6 +258,12 @@ export function getNextSpawnInterval(state: GameState): number {
 
   // Anomalous Lens operation artifact: +10% frequency
   if (state.operationArtifactsUnlocked.includes('anomalous_lens')) {
+    minSeconds = Math.round(minSeconds * 0.9)
+    maxSeconds = Math.round(maxSeconds * 0.9)
+  }
+
+  // Void Antenna operation artifact: -10% spawn interval
+  if (state.operationArtifactsUnlocked.includes('void_antenna')) {
     minSeconds = Math.round(minSeconds * 0.9)
     maxSeconds = Math.round(maxSeconds * 0.9)
   }
@@ -298,7 +313,9 @@ export function getAnomalyBuffScale(state: GameState): number {
   const ac7Tiers = state.challengeRecords['AC7']?.completedTiers ?? 0
   if (ac7Tiers > 0) scale += 0.15 * ac7Tiers
 
-  const capped = Math.min(2, scale)
+  const temporalBuffPower =
+    Math.min(30, Math.max(0, (state.cosmicTemporalLevel ?? 0) - 30)) * 0.005
+  const baseBuff = Math.min(2, scale) + temporalBuffPower
 
   const forcedDuration =
     state.activeChallengeRestrictions?.anomalyDurationOverrideSeconds
@@ -307,10 +324,10 @@ export function getAnomalyBuffScale(state: GameState): number {
     !state.activeAnomalyType ||
     (forcedDuration !== null && forcedDuration !== undefined)
   ) {
-    return capped
+    return baseBuff
   }
 
   const overflow = Math.max(0, state.anomalySpawnRawDuration - 180)
-  
-  return capped + 0.02 * overflow
+
+  return baseBuff + 0.02 * overflow
 }

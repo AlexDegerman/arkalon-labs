@@ -194,7 +194,6 @@ export interface PreChallengeSnapshot {
   anomalyTimeRemaining: number
   anomalySpawnRawDuration?: number
   timeToNextAnomalyCheck: number
-  manualOperationCycle: number | null
   lastPrestigeTime: number
   currentRunSeconds?: number
   startedAt?: number
@@ -206,6 +205,12 @@ export type OperationArtifactId =
   | 'chronos_loom'
   | 'anomalous_lens'
   | 'arkalon_core_synapse'
+  | 'phase_prism'
+  | 'epoch_anchor'
+  | 'stellar_cartograph'
+  | 'harmonic_observatory'
+  | 'void_antenna'
+  | 'omega_ephemeris'
 
 export type UITheme = 'default' | 'matrix' | 'vaporwave' | 'solar' | 'void'
 
@@ -279,8 +284,14 @@ export interface GameState {
   // Operations
   currentOperationPoints: number
   operationArtifactsUnlocked: OperationArtifactId[]
-  currentOperationCycle: number
-  manualOperationCycle: number | null
+  operationEpochStartMs: number
+  operationPhase: 1 | 2 | 3 | 4
+  operationPhaseQueue: number[]
+  operationRotationMissed: number
+  operationEpochArrayActive: boolean
+  operationPhaseCompletions: [number, number, number, number]
+  operationSeals: number
+  operationPointsInvested: number
   cosmicAttunementLevel: number
   cosmicTemporalLevel: number
 

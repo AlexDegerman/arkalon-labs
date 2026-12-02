@@ -141,8 +141,14 @@ function fullRow(playerPoints = '1000') {
     operation_data: {
       points: 500,
       artifactsUnlocked: ['chronos_loom'],
-      currentCycle: 2,
-      manualCycle: 3,
+      epochStartMs: 1_700_000_000_000,
+      phase: 2,
+      queue: [3, 4, 1],
+      rotationMissed: 0,
+      epochArrayActive: true,
+      completions: [1, 2, 0, 1],
+      seals: 1,
+      pointsInvested: 7500,
       cosmicAttunementLevel: 2,
       cosmicTemporalLevel: 1
     },
@@ -293,7 +299,13 @@ describe('server actions', () => {
     })
     expect(state.sandboxCompletions).toBe(2)
     expect(state.currentOperationPoints).toBe(500)
-    expect(state.manualOperationCycle).toBe(3)
+    expect(state.operationEpochStartMs).toBe(1_700_000_000_000)
+    expect(state.operationPhase).toBe(2)
+    expect(state.operationPhaseQueue).toEqual([3, 4, 1])
+    expect(state.operationEpochArrayActive).toBe(true)
+    expect(state.operationPhaseCompletions).toEqual([1, 2, 0, 1])
+    expect(state.operationSeals).toBe(1)
+    expect(state.operationPointsInvested).toBe(7500)
     expect(state.achievements).toEqual(['gen_first'])
     expect((state.stats as Record<string, unknown>).totalPrestigesTier1).toBe(2)
     expect((state.stats as Record<string, unknown>).currentRunSeconds).toBe(45)
@@ -301,9 +313,7 @@ describe('server actions', () => {
       'scientific'
     )
     expect(state.lastSavedTime).toBe(1_700_000_000_000)
-    expect(state._serverCycleNumber).toBe(
-      Math.floor(Date.now() / (90 * 24 * 3600 * 1000)) + 1
-    )
+    expect(state._serverCycleNumber).toBeUndefined()
     expect(mockClient.release).toHaveBeenCalled()
   })
 

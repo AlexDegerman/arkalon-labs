@@ -45,6 +45,8 @@ import { getAnomalyBuffScale } from '@/lib/anomalyDefs'
 import { awardRelic } from './relicActions'
 import { dispatchAnomalyIncoming } from '@/lib/dialogueDispatcher'
 import { getSynthesizerRates } from '@/lib/synthesizerDefs'
+import { OPERATION_EPOCH_MS } from '@/lib/operationDefs'
+import { advanceOperationEpochs } from './operationActions'
 
 let ppsRemainder = 0n
 let tickCounter = 0
@@ -256,6 +258,14 @@ export function tick(): void {
       }
     }
 
+    if (
+      store.unlocks.anomalousOperations &&
+      (store.synthesizers[2] ?? 0) > 0 &&
+      !store.operationEpochArrayActive
+    ) {
+      nextState.operationEpochArrayActive = true
+    }
+
     if (store.activeChallengeId) {
       nextState.challengeActiveSeconds = (store.challengeActiveSeconds ?? 0) + 1
     }
@@ -319,9 +329,19 @@ export function tick(): void {
     checkEndgameVictory(cs)
   }
 
-  // Active challenge completion check (evaluated every 1 second)
-  if (store.activeChallengeId && tickCounter % 10 === 0) {
-    checkChallengeCompletion()
+  // Active challenge and operation epoch checks (evaluated every 1 second)
+  if (tickCounter % 10 === 0) {
+    if (store.activeChallengeId) {
+      checkChallengeCompletion()
+    }
+    const opStore = useGameStore.getState()
+    if (
+      opStore.unlocks.anomalousOperations &&
+      opStore.operationEpochStartMs > 0 &&
+      Date.now() - opStore.operationEpochStartMs >= OPERATION_EPOCH_MS
+    ) {
+      advanceOperationEpochs()
+    }
   }
 
   // 11. Deferred: achievements check (before tutorial_end flips tutorialCompleted)

@@ -29,6 +29,7 @@ import {
 import { AR_UPGRADES, getUpgradeCost, OS_UPGRADES } from '@/lib/prestigeUpgradeDefs'
 import { getAnomalyBuffScale } from '@/lib/anomalyDefs'
 import { getMegaprojectPhase } from '@/lib/megaprojectDefs'
+import { OPERATION_PHASE_CAP, OPERATION_SEAL_CAP } from '@/lib/operationDefs'
 import {
   getInfiniteLedgerReduction,
   getRelicDarkEnergyCostMultiplier,
@@ -585,10 +586,24 @@ export function recalculatePPS(state: GameState): bigint {
     globalMult *= Math.pow(1.1, swarmLevel)
   }
 
-  // Cosmic Singularity Attunement: +1% permanent global RP per level
+  // Cosmic Singularity Attunement: 1.02x compounding global RP per level
   const attunementLevel = state.cosmicAttunementLevel ?? 0
   if (attunementLevel > 0) {
-    globalMult *= 1 + 0.01 * attunementLevel
+    globalMult *= Math.pow(1.02, attunementLevel)
+  }
+
+  // Operations Phase 3 commitment: +10% global RP per completion
+  const p3Completions = Math.min(
+    OPERATION_PHASE_CAP,
+    state.operationPhaseCompletions?.[2] ?? 0
+  )
+  if (p3Completions > 0) {
+    const ephemerisMult = state.operationArtifactsUnlocked.includes(
+      'omega_ephemeris'
+    )
+      ? 2
+      : 1
+    globalMult *= Math.pow(1.1, p3Completions * ephemerisMult)
   }
 
   // Active anomaly production booster
@@ -924,6 +939,18 @@ export function getExponentSources(
   const chalExp = getChallengeExponentBonus(state)
   if (chalExp > 0) {
     sources.push({ label: 'Challenge Rewards', value: chalExp })
+  }
+
+  if (state.operationArtifactsUnlocked.includes('harmonic_observatory')) {
+    sources.push({ label: 'Harmonic Observatory (Ops)', value: 0.01 })
+  }
+
+  const seals = Math.min(OPERATION_SEAL_CAP, state.operationSeals ?? 0)
+  if (seals > 0) {
+    sources.push({
+      label: `Harmonic Seals (${seals}/8)`,
+      value: 0.005 * seals
+    })
   }
 
   if (state.achievements?.includes('challenge_ec4')) {

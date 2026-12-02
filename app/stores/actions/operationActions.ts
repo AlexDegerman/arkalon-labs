@@ -4,42 +4,26 @@ import { useGameStore } from '@/app/stores/gameStore'
 import { useUIStore } from '@/app/stores/uiStore'
 import {
   OPERATION_ARTIFACT_MAP,
+  OPERATION_EPOCH_MS,
+  OPERATION_PHASE_CAP,
+  OPERATION_SEAL_CAP,
+  buildNextPhaseRotation,
   getCurrentCycle,
   getAttunementCost,
-  getTemporalCost
+  getTemporalCost,
+  meetsOperationArtifactGate,
+  type OperationPhase
 } from '@/lib/operationDefs'
 import {
   dispatchOperationArtifact,
-  dispatchOperationStart
+  dispatchOperationEpoch,
+  dispatchOperationSeal
 } from '@/lib/dialogueDispatcher'
 import type { OperationArtifactId } from '@/types/game'
 import { playSound } from '@/hooks/useSound'
 import { awardRelic } from './relicActions'
 
 // Operations actions
-
-export function retuneCosmicEpoch(cycleNumber: number): void {
-  const store = useGameStore.getState()
-  if (!store.unlocks.anomalousOperations) return
-
-  const cycle = getCurrentCycle(cycleNumber)
-  const effectiveCycle =
-    store.manualOperationCycle ??
-    getCurrentCycle(store.currentOperationCycle).cycleNumber
-  if (effectiveCycle === cycle.cycleNumber) {
-    return
-  }
-  useGameStore.setState({ manualOperationCycle: cycle.cycleNumber })
-  playSound('click')
-
-  useUIStore.getState().pushAlert({
-    priority: 1,
-    variant: 'unlock',
-    title: 'Observation Epoch Retuned',
-    message: `Facility aligned with ${cycle.name}. Future Operation Anomalies will use this phase.`,
-    autoDismissMs: 5000
-  })
-}
 
 export function buyRepeatableCosmicSink(type: 'attunement' | 'temporal'): void {
   const store = useGameStore.getState()
@@ -50,10 +34,11 @@ export function buyRepeatableCosmicSink(type: 'attunement' | 'temporal'): void {
     const cost = getAttunementCost(currentLevel)
     if (points < cost) return
 
-    useGameStore.setState({
+    useGameStore.setState((s) => ({
       currentOperationPoints: points - cost,
-      cosmicAttunementLevel: currentLevel + 1
-    })
+      cosmicAttunementLevel: currentLevel + 1,
+      operationPointsInvested: (s.operationPointsInvested ?? 0) + cost
+    }))
 
     playSound('purchase')
     useGameStore.getState().recalcPPS()
@@ -62,12 +47,16 @@ export function buyRepeatableCosmicSink(type: 'attunement' | 'temporal'): void {
     const cost = getTemporalCost(currentLevel)
     if (cost <= 0 || points < cost) return
 
-    useGameStore.setState({
+    useGameStore.setState((s) => ({
       currentOperationPoints: points - cost,
-      cosmicTemporalLevel: currentLevel + 1
-    })
+      cosmicTemporalLevel: currentLevel + 1,
+      operationPointsInvested: (s.operationPointsInvested ?? 0) + cost
+    }))
 
     playSound('purchase')
+    if (store.activeAnomalyType && currentLevel >= 30) {
+      useGameStore.getState().recalcPPS()
+    }
   }
 }
 
@@ -78,10 +67,20 @@ export function buyOperationArtifact(artifactId: OperationArtifactId): void {
   if (!def) return
 
   if (store.operationArtifactsUnlocked.includes(artifactId)) return
+  if (
+    !meetsOperationArtifactGate(
+      def,
+      store.operationPhaseCompletions,
+      store.operationSeals ?? 0
+    )
+  ) {
+    return
+  }
   if (store.currentOperationPoints < def.cost) return
 
   useGameStore.setState((s) => ({
     currentOperationPoints: s.currentOperationPoints - def.cost,
+    operationPointsInvested: (s.operationPointsInvested ?? 0) + def.cost,
     operationArtifactsUnlocked: [...s.operationArtifactsUnlocked, artifactId]
   }))
 
@@ -101,28 +100,121 @@ export function buyOperationArtifact(artifactId: OperationArtifactId): void {
   }
 }
 
-// Checks if the operation cycle has advanced and initializes new cycle state
-// Called on game load from loadState Server Action
-export function checkOperationCycle(serverCycleNumber: number): void {
+// Advances elapsed 72h operation epochs, awards phase completions and Harmonic Seals
+export function advanceOperationEpochs(nowMs = Date.now()): {
+  epochsAdvanced: number
+  completionsGained: number
+  sealsGained: number
+} {
   const store = useGameStore.getState()
-  if (store.currentOperationCycle === serverCycleNumber) return
+  if (!store.unlocks.anomalousOperations) {
+    return { epochsAdvanced: 0, completionsGained: 0, sealsGained: 0 }
+  }
 
-  // New cycle started
-  useGameStore.setState((s) => ({
-    currentOperationCycle: serverCycleNumber
-    // Carry over points but reset to new cycle context
-    // Operation artifacts are permanent - do not reset
-  }))
+  if (!store.operationEpochStartMs || store.operationEpochStartMs <= 0) {
+    useGameStore.setState({ operationEpochStartMs: nowMs })
+    return { epochsAdvanced: 0, completionsGained: 0, sealsGained: 0 }
+  }
 
-  // Silently sync cycle before Anomalous Operations is unlocked
-  if (!store.unlocks.anomalousOperations) return
+  if (nowMs - store.operationEpochStartMs < OPERATION_EPOCH_MS) {
+    return { epochsAdvanced: 0, completionsGained: 0, sealsGained: 0 }
+  }
 
-  dispatchOperationStart()
+  let epochStartMs = store.operationEpochStartMs
+  let phase: OperationPhase = store.operationPhase ?? 1
+  let queue: number[] = Array.isArray(store.operationPhaseQueue)
+    ? [...store.operationPhaseQueue]
+    : buildNextPhaseRotation(phase)
+  let missed = store.operationRotationMissed ?? 0
+  const completions: [number, number, number, number] = [
+    store.operationPhaseCompletions?.[0] ?? 0,
+    store.operationPhaseCompletions?.[1] ?? 0,
+    store.operationPhaseCompletions?.[2] ?? 0,
+    store.operationPhaseCompletions?.[3] ?? 0
+  ]
+  let seals = store.operationSeals ?? 0
+
+  const hasCurrentArrays =
+    (store.synthesizers[2] ?? 0) > 0 ||
+    (store.preChallengeSnapshot?.synthesizers[2] ?? 0) > 0
+  let firstEpochActive = Boolean(store.operationEpochArrayActive) || hasCurrentArrays
+
+  let epochsAdvanced = 0
+  let completionsGained = 0
+  let sealsGained = 0
+
+  while (
+    nowMs - epochStartMs >= OPERATION_EPOCH_MS &&
+    epochsAdvanced < 4096
+  ) {
+    const finished = phase
+    const active = epochsAdvanced === 0 ? firstEpochActive : hasCurrentArrays
+
+    if (active) {
+      const idx = finished - 1
+      if (completions[idx] < OPERATION_PHASE_CAP) {
+        completions[idx] += 1
+        completionsGained += 1
+      }
+    } else {
+      missed += 1
+    }
+
+    if (queue.length === 0) {
+      if (missed === 0 && seals < OPERATION_SEAL_CAP) {
+        seals += 1
+        sealsGained += 1
+      }
+      queue = buildNextPhaseRotation(finished)
+      missed = 0
+    }
+
+    phase = queue.shift() as OperationPhase
+    epochStartMs += OPERATION_EPOCH_MS
+    epochsAdvanced += 1
+  }
+
+  if (nowMs - epochStartMs >= OPERATION_EPOCH_MS) {
+    epochStartMs = nowMs - ((nowMs - epochStartMs) % OPERATION_EPOCH_MS)
+  }
+
+  firstEpochActive = hasCurrentArrays
+
+  useGameStore.setState({
+    operationEpochStartMs: epochStartMs,
+    operationPhase: phase,
+    operationPhaseQueue: queue,
+    operationRotationMissed: missed,
+    operationEpochArrayActive: firstEpochActive,
+    operationPhaseCompletions: completions,
+    operationSeals: seals
+  })
+
+  useGameStore.getState().recalcPPS()
+
+  const cycleInfo = getCurrentCycle(phase)
+  if (sealsGained > 0) {
+    dispatchOperationSeal()
+    useUIStore.getState().pushAlert({
+      priority: 2,
+      variant: 'unlock',
+      title: 'Harmonic Seal Forged',
+      message: `Rotation sustained (${seals}/${OPERATION_SEAL_CAP} Seals · +${seals * 5}% OP).`,
+      autoDismissMs: 6000
+    })
+  }
+
+  dispatchOperationEpoch(phase)
   useUIStore.getState().pushAlert({
     priority: 2,
     variant: 'unlock',
-    title: 'New Operation Cycle',
-    message: `${getCurrentCycle(serverCycleNumber).name} operation has begun.`,
+    title: 'New Operation Epoch',
+    message:
+      epochsAdvanced === 1
+        ? `${cycleInfo.name} active for 3 days.`
+        : `${epochsAdvanced} epochs elapsed. ${cycleInfo.name} active.`,
     autoDismissMs: 6000
   })
+
+  return { epochsAdvanced, completionsGained, sealsGained }
 }

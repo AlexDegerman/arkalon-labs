@@ -165,6 +165,12 @@ export function dispatchOperationStart(): void {
 export function dispatchOperationArtifact(): void {
   pushLine('operation_artifact_acquired')
 }
+export function dispatchOperationEpoch(phase: number): void {
+  pushLine(`operation_epoch_${phase}`)
+}
+export function dispatchOperationSeal(): void {
+  pushLine('operation_seal')
+}
 
 let lastCoreClickDialogueTime = 0
 const CORE_CLICK_DIALOGUE_COOLDOWN_MS = 3500

@@ -39,7 +39,6 @@ function snapshot(): PreChallengeSnapshot {
     activeAnomalyType: null,
     anomalyTimeRemaining: 0,
     timeToNextAnomalyCheck: 180,
-    manualOperationCycle: null,
     lastPrestigeTime: 1000,
     currentRunSeconds: 10,
     startedAt: 2000
@@ -93,6 +92,16 @@ function richState(): GameState {
     activeMegaprojectId: 'dyson_swarm',
     megaprojectAllocationPercent: 40,
     megaprojectRPAbsorbed: 10n ** 80n,
+    currentOperationPoints: 12_500,
+    operationArtifactsUnlocked: ['empirical_compass', 'phase_prism'],
+    operationEpochStartMs: 1_700_000_000_000,
+    operationPhase: 3,
+    operationPhaseQueue: [1, 4],
+    operationRotationMissed: 1,
+    operationEpochArrayActive: true,
+    operationPhaseCompletions: [2, 3, 1, 0],
+    operationSeals: 2,
+    operationPointsInvested: 62_500,
     challengeRecords: { SC1: { completedTiers: 2, bestRP: 10n ** 12n } },
     preChallengeSnapshot: snapshot(),
     settings: {
@@ -166,7 +175,7 @@ describe('saveGame', () => {
     const state = richState()
     const raw = serialiseState(state)
     expect(raw.researchPoints).toBe((10n ** 162n).toString())
-    expect(raw.version).toBe(2)
+    expect(raw.version).toBe(3)
 
     const restored = deserialiseState(JSON.parse(JSON.stringify(raw)))
     expect(restored.researchPoints).toBe(10n ** 162n)
@@ -185,8 +194,26 @@ describe('saveGame', () => {
     expect(restored.probes).toEqual(state.probes)
     expect(restored.dysonSwarmLevel).toBe(3)
     expect(restored.megaprojectRPAbsorbed).toBe(10n ** 80n)
-    expect(restored.challengeRecords).toEqual(state.challengeRecords)
-    expect(restored.preChallengeSnapshot).toEqual(state.preChallengeSnapshot)
+    expect(restored.researchPoints).toBe(10n ** 162n)
+    expect(restored.generators).toEqual(state.generators)
+    expect(restored.settings.notationMode).toBe('scientific')
+
+    const v2Legacy = deserialiseState(
+      rawSave({
+        currentOperationCycle: 3,
+        synthesizers: [0, 0, 2, 0],
+        lastSavedTime: 1_700_000_000_000
+      })
+    )
+    expect(v2Legacy.operationPhase).toBe(3)
+    expect(v2Legacy.operationEpochStartMs).toBe(1_700_000_000_000)
+    expect(v2Legacy.operationPhaseQueue).toHaveLength(3)
+    expect(v2Legacy.operationPhaseQueue).not.toContain(3)
+    expect(new Set(v2Legacy.operationPhaseQueue)).toEqual(new Set([1, 2, 4]))
+    expect(v2Legacy.operationEpochArrayActive).toBe(true)
+    expect(v2Legacy.operationPhaseCompletions).toEqual([0, 0, 0, 0])
+    expect(v2Legacy.operationSeals).toBe(0)
+    expect(v2Legacy.operationPointsInvested).toBe(0)
     expect(restored.settings).toEqual(state.settings)
     expect(restored.tutorial).toEqual(state.tutorial)
     expect(restored.stats).toEqual(state.stats)

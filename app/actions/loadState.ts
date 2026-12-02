@@ -117,7 +117,14 @@ export async function loadState(): Promise<LoadResult> {
         points?: number
         artifactsUnlocked?: OperationArtifactId[]
         currentCycle?: number
-        manualCycle?: number | null
+        epochStartMs?: number
+        phase?: number
+        queue?: number[]
+        rotationMissed?: number
+        epochArrayActive?: boolean
+        completions?: number[]
+        seals?: number
+        pointsInvested?: number
         cosmicAttunementLevel?: number
         cosmicTemporalLevel?: number
       } | null
@@ -220,8 +227,18 @@ export async function loadState(): Promise<LoadResult> {
       automation: row.automation_data,
       currentOperationPoints: opData.points ?? 0,
       operationArtifactsUnlocked: opData.artifactsUnlocked ?? [],
-      currentOperationCycle: opData.currentCycle ?? 1,
-      manualOperationCycle: opData.manualCycle ?? null,
+      ...(opData.epochStartMs !== undefined
+        ? {
+            operationEpochStartMs: opData.epochStartMs,
+            operationPhase: opData.phase ?? 1,
+            operationPhaseQueue: opData.queue ?? [],
+            operationRotationMissed: opData.rotationMissed ?? 0,
+            operationEpochArrayActive: opData.epochArrayActive ?? false,
+            operationPhaseCompletions: opData.completions ?? [0, 0, 0, 0],
+            operationSeals: opData.seals ?? 0,
+            operationPointsInvested: opData.pointsInvested ?? 0
+          }
+        : { currentOperationCycle: opData.currentCycle ?? 1 }),
       cosmicAttunementLevel: opData.cosmicAttunementLevel ?? 0,
       cosmicTemporalLevel: opData.cosmicTemporalLevel ?? 0,
       achievements: row.achievements ?? [],
@@ -254,14 +271,6 @@ export async function loadState(): Promise<LoadResult> {
       cachedPointsPerSecond: '0',
       lastSavedTime: Number(row.last_saved_time)
     }
-
-    // Determine if a new operation cycle has started
-    // A cycle is 90 days; compute from epoch
-    const CYCLE_DURATION_MS = 90 * 24 * 3600 * 1000
-    const serverCycleNumber = Math.floor(Date.now() / CYCLE_DURATION_MS) + 1
-    
-    // Attach server cycle number to the state for client to process
-    reconstructed._serverCycleNumber = serverCycleNumber
 
     return { success: true, state: reconstructed }
   } catch (err) {

@@ -7,6 +7,7 @@ import { GENERATOR_CLASS } from '@/constants/generators'
 import { getMegaprojectPhase } from './megaprojectDefs'
 import { OS_UPGRADES, getUpgradeCost } from './prestigeUpgradeDefs'
 import { bigIntLog10 } from './format'
+import { OPERATION_PHASE_CAP, OPERATION_SEAL_CAP } from './operationDefs'
 
 // Returns the tech multiplier for a specific generator index
 // based on all completed research nodes
@@ -148,6 +149,20 @@ export function getTechMultiplierForGenerator(
     multiplier *= 1.15
   }
 
+  // Operations Phase 2 commitment: +15% energy class per completion
+  const p2Completions = Math.min(
+    OPERATION_PHASE_CAP,
+    state.operationPhaseCompletions?.[1] ?? 0
+  )
+  if (genClass === 'energy' && p2Completions > 0) {
+    const ephemerisMult = state.operationArtifactsUnlocked.includes(
+      'omega_ephemeris'
+    )
+      ? 2
+      : 1
+    multiplier *= Math.pow(1.15, p2Completions * ephemerisMult)
+  }
+
   // Active megaproject phased construction perks
   if (
     (generatorIndex === 2 || generatorIndex === 4) &&
@@ -238,6 +253,15 @@ export function getProductionExponentBonus(state: GameState): number {
   const swarmLevel = state.dysonSwarmLevel ?? 0
   if (swarmLevel > 0) {
     bonus += 0.5 * (1 - Math.exp(-0.04 * swarmLevel))
+  }
+
+  if (state.operationArtifactsUnlocked.includes('harmonic_observatory')) {
+    bonus += 0.01
+  }
+
+  const seals = Math.min(OPERATION_SEAL_CAP, state.operationSeals ?? 0)
+  if (seals > 0) {
+    bonus += 0.005 * seals
   }
 
   return bonus

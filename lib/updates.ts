@@ -21,7 +21,7 @@ export const UPDATES: UpdateEntry[] = [
       'Excavation operations with sub-space probes.',
       'Three megaprojects unlocking prestige tiers.',
       '24 facility challenges across Standard, Advanced, and Extreme tiers.',
-      'Anomalous Operations 90-day cycle.',
+      'Anomalous Operations 3-day rotating epochs with phase commitments, Harmonic Seals, and 10 Cosmic Artifacts.',
       'Arkalon AI communication engine.'
     ]
   }

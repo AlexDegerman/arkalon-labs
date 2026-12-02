@@ -18,6 +18,7 @@ import {
 import { checkResearchSlotExpansion } from '@/lib/unlockWatcher'
 import { dispatchMegaprojectComplete } from '@/lib/dialogueDispatcher'
 import { awardRelic } from '@/app/stores/actions/relicActions'
+import { advanceOperationEpochs } from '@/app/stores/actions/operationActions'
 
 // Short browser hiccups catch up via ticks; longer gaps use offline calculation
 const MAX_FAST_CATCHUP_MS = 15_000
@@ -90,6 +91,7 @@ export function useGameLoop(enabled: boolean) {
         awardRelic(5)
       }
 
+      advanceOperationEpochs(now)
       checkResearchSlotExpansion(useGameStore.getState())
       markUnlocksDirty()
       markTutorialDirty()

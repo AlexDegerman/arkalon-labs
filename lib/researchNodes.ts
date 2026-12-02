@@ -9,6 +9,7 @@ import { infNodeCostAtLevel } from '@/lib/format'
 import { getRelicRealityBranchCostMultiplier, getRelicResearchSpeedMultiplier, getRelicTechCostMultiplier } from './relicEffects'
 import { RESEARCH_QUEUE_MAX_BASE } from '@/constants/game'
 import { getMegaprojectPhase } from './megaprojectDefs'
+import { OPERATION_PHASE_CAP } from './operationDefs'
 
 // Returns whether O6 prerequisite-bypass is unlocked and still available this run
 export function getO6BypassStatus(state: GameState): {
@@ -215,6 +216,20 @@ export function getEffectiveStudyTime(
     state.operationArtifactsUnlocked.includes('empirical_compass')
   ) {
     time *= 0.9
+  }
+
+  // Operations Phase 1 commitment: -2% study time per completion
+  const p1Completions = Math.min(
+    OPERATION_PHASE_CAP,
+    state.operationPhaseCompletions?.[0] ?? 0
+  )
+  if (p1Completions > 0) {
+    const ephemerisMult = state.operationArtifactsUnlocked.includes(
+      'omega_ephemeris'
+    )
+      ? 2
+      : 1
+    time *= Math.pow(0.98, p1Completions * ephemerisMult)
   }
 
   // Chronos Array Phase 1: -10% Reality study time

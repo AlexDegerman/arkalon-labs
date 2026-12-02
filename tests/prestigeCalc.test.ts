@@ -267,7 +267,6 @@ describe('prestigeCalc', () => {
         activeAnomalyType: 'quantum_surge',
         anomalyTimeRemaining: 30,
         timeToNextAnomalyCheck: 100,
-        manualOperationCycle: 2,
         arkalonResonance: 40,
         infiniteResearchLevels: { C_INF: 4 }
       }),
@@ -306,7 +305,6 @@ describe('prestigeCalc', () => {
     expect(patch.activeAnomalyType).toBeNull()
     expect(patch.anomalyTimeRemaining).toBe(0)
     expect(patch.timeToNextAnomalyCheck).toBe(100)
-    expect(patch.manualOperationCycle).toBeNull()
     expect(patch.arkalonResonance).toBe(47)
   })
 

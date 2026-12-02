@@ -27,13 +27,19 @@ import { useUIStore } from '@/app/stores/uiStore'
 import { CHALLENGE_BALANCE_MAP } from './challengeDefs'
 import { RELIC_MAP } from '@/constants/relics'
 import { RESEARCH_NODE_MAP } from '@/constants/research'
+import {
+  OPERATION_ARTIFACT_MAP,
+  OPERATION_PHASE_CAP,
+  OPERATION_SEAL_CAP,
+  type OperationPhase
+} from './operationDefs'
 
 let lastSaveErrorAlertMs = 0
 
 const SAVE_KEY = 'arkalon_labs_save'
 const LAST_SAVE_KEY = 'arkalon_labs_last_save_time'
 const PLAYER_ID_KEY = 'arkalon_labs_player_id'
-const SAVE_VERSION = 2
+const SAVE_VERSION = 3
 
 let activePlayerId: string | null = null
 
@@ -112,7 +118,14 @@ export interface SerializedSave {
   timeToNextAnomalyCheck: number
   currentOperationPoints: number
   operationArtifactsUnlocked: OperationArtifactId[]
-  currentOperationCycle: number
+  operationEpochStartMs: number
+  operationPhase: OperationPhase
+  operationPhaseQueue: number[]
+  operationRotationMissed: number
+  operationEpochArrayActive: boolean
+  operationPhaseCompletions: [number, number, number, number]
+  operationSeals: number
+  operationPointsInvested: number
   unlocks: UnlockFlags
   settings: SettingsState
   stats: {
@@ -148,7 +161,6 @@ export interface SerializedSave {
   cachedPointsPerSecond: string
   lastSavedTime: number
   dysonSwarmLevel: number
-  manualOperationCycle: number | null
   cosmicAttunementLevel: number
   cosmicTemporalLevel: number
   sandboxTargetRP: string
@@ -215,8 +227,14 @@ export function serialiseState(state: GameState): SerializedSave {
     timeToNextAnomalyCheck: state.timeToNextAnomalyCheck,
     currentOperationPoints: state.currentOperationPoints,
     operationArtifactsUnlocked: state.operationArtifactsUnlocked,
-    currentOperationCycle: state.currentOperationCycle,
-    manualOperationCycle: state.manualOperationCycle,
+    operationEpochStartMs: state.operationEpochStartMs ?? 0,
+    operationPhase: state.operationPhase ?? 1,
+    operationPhaseQueue: state.operationPhaseQueue ?? [2, 3, 4],
+    operationRotationMissed: state.operationRotationMissed ?? 0,
+    operationEpochArrayActive: Boolean(state.operationEpochArrayActive),
+    operationPhaseCompletions: state.operationPhaseCompletions ?? [0, 0, 0, 0],
+    operationSeals: state.operationSeals ?? 0,
+    operationPointsInvested: state.operationPointsInvested ?? 0,
     cosmicAttunementLevel: state.cosmicAttunementLevel ?? 0,
     cosmicTemporalLevel: state.cosmicTemporalLevel ?? 0,
     unlocks: state.unlocks,
@@ -687,6 +705,99 @@ export function deserialiseState(raw: unknown): GameState {
       ? null
       : s.activeChallengeId
 
+  const rawRecord = raw as Record<string, unknown>
+  const hasEpochStart =
+    typeof s.operationEpochStartMs === 'number' &&
+    isFinite(s.operationEpochStartMs)
+
+  let operationEpochStartMs: number
+  let operationPhase: OperationPhase
+  let operationPhaseQueue: number[]
+  let operationRotationMissed: number
+  let operationEpochArrayActive: boolean
+  let operationPhaseCompletions: [number, number, number, number]
+  let operationSeals: number
+  let operationPointsInvested: number
+
+  if (!hasEpochStart) {
+    const legacyCycle = parseNum(rawRecord.currentOperationCycle, 1)
+    const normalizedPhase = (((Math.max(1, Math.floor(legacyCycle)) - 1) % 4) +
+      1) as OperationPhase
+    operationPhase = normalizedPhase
+    const rest = ([1, 2, 3, 4] as number[]).filter((p) => p !== normalizedPhase)
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      const tmp = rest[i]
+      rest[i] = rest[j]
+      rest[j] = tmp
+    }
+    operationPhaseQueue = rest
+    operationEpochStartMs = Math.max(0, parseNum(s.lastSavedTime, 0))
+    operationRotationMissed = 0
+    operationEpochArrayActive = (synthesizers[2] ?? 0) > 0
+    operationPhaseCompletions = [0, 0, 0, 0]
+    operationSeals = 0
+    operationPointsInvested = 0
+  } else {
+    const rawPhase = Math.floor(parseNum(s.operationPhase, 1))
+    operationPhase = (
+      rawPhase >= 1 && rawPhase <= 4 ? rawPhase : 1
+    ) as OperationPhase
+    operationPhaseQueue = Array.isArray(s.operationPhaseQueue)
+      ? Array.from(
+          new Set(
+            s.operationPhaseQueue
+              .map((p) => Math.floor(parseNum(p, 0)))
+              .filter((p) => p >= 1 && p <= 4)
+          )
+        ).slice(0, 4)
+      : []
+    operationRotationMissed = Math.max(
+      0,
+      Math.min(4, Math.floor(parseNum(s.operationRotationMissed, 0)))
+    )
+    operationEpochArrayActive = Boolean(s.operationEpochArrayActive)
+    operationPhaseCompletions = [
+      Math.max(
+        0,
+        Math.min(
+          OPERATION_PHASE_CAP,
+          Math.floor(parseNum(s.operationPhaseCompletions?.[0], 0))
+        )
+      ),
+      Math.max(
+        0,
+        Math.min(
+          OPERATION_PHASE_CAP,
+          Math.floor(parseNum(s.operationPhaseCompletions?.[1], 0))
+        )
+      ),
+      Math.max(
+        0,
+        Math.min(
+          OPERATION_PHASE_CAP,
+          Math.floor(parseNum(s.operationPhaseCompletions?.[2], 0))
+        )
+      ),
+      Math.max(
+        0,
+        Math.min(
+          OPERATION_PHASE_CAP,
+          Math.floor(parseNum(s.operationPhaseCompletions?.[3], 0))
+        )
+      )
+    ]
+    operationSeals = Math.max(
+      0,
+      Math.min(OPERATION_SEAL_CAP, Math.floor(parseNum(s.operationSeals, 0)))
+    )
+    operationPointsInvested = Math.max(
+      0,
+      Math.floor(parseNum(s.operationPointsInvested, 0))
+    )
+    operationEpochStartMs = Math.max(0, parseNum(s.operationEpochStartMs, 0))
+  }
+
   return {
     ...initial,
     researchPoints: parseBigInt(s.researchPoints, initial.researchPoints),
@@ -744,17 +855,36 @@ export function deserialiseState(raw: unknown): GameState {
     anomalyTimeRemaining: parseNum(s.anomalyTimeRemaining, 0),
     anomalySpawnRawDuration: parseNum(s.anomalySpawnRawDuration, 0),
     timeToNextAnomalyCheck: parseNum(s.timeToNextAnomalyCheck, 180),
-    currentOperationPoints: parseNum(s.currentOperationPoints, 0),
+    currentOperationPoints: Math.max(
+      0,
+      Math.floor(parseNum(s.currentOperationPoints, 0))
+    ),
     operationArtifactsUnlocked: Array.isArray(s.operationArtifactsUnlocked)
-      ? (s.operationArtifactsUnlocked as OperationArtifactId[])
+      ? Array.from(
+          new Set(
+            s.operationArtifactsUnlocked.filter(
+              (id): id is OperationArtifactId =>
+                typeof id === 'string' && Boolean(OPERATION_ARTIFACT_MAP[id])
+            )
+          )
+        )
       : [],
-    currentOperationCycle: parseNum(s.currentOperationCycle, 1),
-    manualOperationCycle:
-      typeof s.manualOperationCycle === 'number'
-        ? s.manualOperationCycle
-        : null,
-    cosmicAttunementLevel: parseNum(s.cosmicAttunementLevel, 0),
-    cosmicTemporalLevel: parseNum(s.cosmicTemporalLevel, 0),
+    operationEpochStartMs,
+    operationPhase,
+    operationPhaseQueue,
+    operationRotationMissed,
+    operationEpochArrayActive,
+    operationPhaseCompletions,
+    operationSeals,
+    operationPointsInvested,
+    cosmicAttunementLevel: Math.max(
+      0,
+      Math.floor(parseNum(s.cosmicAttunementLevel, 0))
+    ),
+    cosmicTemporalLevel: Math.max(
+      0,
+      Math.min(60, Math.floor(parseNum(s.cosmicTemporalLevel, 0)))
+    ),
     unlocks: { ...initial.unlocks, ...(s.unlocks ?? {}) },
     settings: {
       ...initial.settings,

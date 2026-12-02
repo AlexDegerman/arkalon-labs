@@ -5,6 +5,7 @@ import type {
   ProbeSubsystem
 } from '@/types/game'
 import { getCurrentEra } from '@/lib/eraThresholds'
+import { OPERATION_SEAL_CAP } from '@/lib/operationDefs'
 import type { ProbeResultPayload } from '@/types/excavation'
 import {
   PROBE_GATE_SERVER_CLUSTERS,
@@ -345,7 +346,15 @@ export function getProbeSpeedOverflowMultiplier(
 export function rollProbeResult(
   probe: ProbeState,
   state: Pick<GameState, 'unlockedRelics' | 'lifetimePoints' | 'achievements'> &
-    Partial<Pick<GameState, 'dysonSwarmLevel' | 'unlocks'>>,
+    Partial<
+      Pick<
+        GameState,
+        | 'dysonSwarmLevel'
+        | 'unlocks'
+        | 'operationArtifactsUnlocked'
+        | 'operationSeals'
+      >
+    >,
   probeSpeedBonus = 1
 ): ProbeResultPayload {
   if (!probe.zone) {
@@ -417,6 +426,11 @@ export function rollProbeResult(
   if (state.achievements?.includes('relic_all')) {
     dustEarned = Math.floor(dustEarned * 1.15)
   }
+  const hasCartograph =
+    state.operationArtifactsUnlocked?.includes('stellar_cartograph')
+  if (hasCartograph) {
+    dustEarned = Math.floor(dustEarned * 1.1)
+  }
 
   // Operation Points earned once Anomalous Operations is unlocked
   let opEarned = 0
@@ -424,7 +438,17 @@ export function rollProbeResult(
     const baseOp =
       zoneDef.opYieldMin +
       Math.floor(Math.random() * (zoneDef.opYieldMax - zoneDef.opYieldMin + 1))
-    opEarned = Math.floor(baseOp * rankInfo.dustMultiplier * overflowMult)
+    const sealMult =
+      1 + 0.05 * Math.min(OPERATION_SEAL_CAP, state.operationSeals ?? 0)
+    const anchorMult = state.operationArtifactsUnlocked?.includes(
+      'epoch_anchor'
+    )
+      ? 1.15
+      : 1
+    const cartographMult = hasCartograph ? 1.1 : 1
+    opEarned = Math.floor(
+      baseOp * rankInfo.dustMultiplier * sealMult * anchorMult * cartographMult
+    )
   }
 
   // Roll relic drop (Relic 9 Void Compass is exclusive to excavation)

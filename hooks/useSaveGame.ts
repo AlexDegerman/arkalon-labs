@@ -23,7 +23,7 @@ import { saveState } from '@/app/actions/saveState'
 import { loadState } from '@/app/actions/loadState'
 import { useUIStore } from '@/app/stores/uiStore'
 import { formatDateTime, setNotationMode } from '@/lib/format'
-import { checkOperationCycle } from '@/app/stores/actions/operationActions'
+import { advanceOperationEpochs } from '@/app/stores/actions/operationActions'
 import { useMusicStore } from '@/app/stores/musicStore'
 import { awardRelic } from '@/app/stores/actions/relicActions'
 import { recalculatePPS } from '@/lib/productionEngine'
@@ -230,11 +230,7 @@ export function useSaveGame(canSave = true) {
         dispatchMegaprojectComplete(offlinePayload.megaprojectCompletedId)
       }
 
-      // Check for operation cycle advance
-      const serverCycle = cloudState?._serverCycleNumber
-      if (serverCycle && typeof serverCycle === 'number') {
-        checkOperationCycle(serverCycle)
-      }
+      advanceOperationEpochs()
 
       if (updatedOffline >= 180000) {
         awardRelic(5)
@@ -266,14 +262,6 @@ export function useSaveGame(canSave = true) {
     } else {
       document.documentElement.setAttribute('data-neon-bloom', 'true')
       document.documentElement.setAttribute('data-reduced-motion', 'false')
-    }
-
-    // Ensure operation cycle is current for all players (cloud and local-only)
-    const CYCLE_DURATION_MS = 90 * 24 * 3600 * 1000
-    const clientCycleNumber = Math.floor(Date.now() / CYCLE_DURATION_MS) + 1
-    const currentCycle = useGameStore.getState().currentOperationCycle
-    if (clientCycleNumber !== currentCycle) {
-      checkOperationCycle(clientCycleNumber)
     }
 
     useGameStore.getState().setInitialized(true)

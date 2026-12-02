@@ -30,7 +30,8 @@ import {
 import {
   OPERATION_ARTIFACTS,
   getAttunementCost,
-  getTemporalCost
+  getTemporalCost,
+  meetsOperationArtifactGate
 } from '@/lib/operationDefs'
 import { getModuleUpgradeCost, getTrackLevelCap } from '@/lib/moduleDefs'
 import {
@@ -195,7 +196,13 @@ export function getWorkspaceActionSignals(state: GameState): ActionSignalMap {
       (a) =>
         !state.operationArtifactsUnlocked.includes(
           a.id as OperationArtifactId
-        ) && state.currentOperationPoints >= a.cost
+        ) &&
+        meetsOperationArtifactGate(
+          a,
+          state.operationPhaseCompletions,
+          state.operationSeals ?? 0
+        ) &&
+        state.currentOperationPoints >= a.cost
     )
     if (canBuyArtifact) {
       signals.operations = 'Artifact Ready'

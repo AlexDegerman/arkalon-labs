@@ -190,8 +190,14 @@ export function makeInitialState(): GameState {
 
     currentOperationPoints: 0,
     operationArtifactsUnlocked: [],
-    currentOperationCycle: 1,
-    manualOperationCycle: null,
+    operationEpochStartMs: 0,
+    operationPhase: 1,
+    operationPhaseQueue: [2, 3, 4],
+    operationRotationMissed: 0,
+    operationEpochArrayActive: false,
+    operationPhaseCompletions: [0, 0, 0, 0],
+    operationSeals: 0,
+    operationPointsInvested: 0,
     cosmicAttunementLevel: 0,
     cosmicTemporalLevel: 0,
 

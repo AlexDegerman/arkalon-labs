@@ -326,7 +326,7 @@ describe('format and utils', () => {
         unlockedRelics: [1],
         relicLevels: { 1: 5 },
         probes: [idleProbe()],
-        currentOperationPoints: 500
+        currentOperationPoints: 2500
       }),
       { 1: { quantity: 25n }, 2: { quantity: 100n }, 4: { quantity: 50n } }
     )
@@ -370,7 +370,7 @@ describe('format and utils', () => {
         unlockedRelics: [1],
         relicLevels: { 1: 5 },
         probes: [idleProbe()],
-        currentOperationPoints: 500
+        currentOperationPoints: 2500
       }),
       { 1: { quantity: 25n }, 2: { quantity: 100n }, 4: { quantity: 50n } }
     )

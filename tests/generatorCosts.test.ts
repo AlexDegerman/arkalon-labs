@@ -494,23 +494,23 @@ describe('generatorCosts', () => {
       synthesizers: [0, 0, 3, 0],
       unlocks: { ...makeInitialState().unlocks, anomalousOperations: true }
     })
-    expect(getSynthesizerRates(opsUnlocked).opPerMin).toBeCloseTo(6, 6)
+    expect(getSynthesizerRates(opsUnlocked).opPerMin).toBeCloseTo(2.4, 6)
     expect(
       getSynthesizerRates({
         ...opsUnlocked,
         activeAnomalyType: 'operation_gravity_sink'
       }).opPerMin
-    ).toBeCloseTo(18, 6)
+    ).toBeCloseTo(4.8, 6)
     expect(
       getSynthesizerRates({
         ...opsUnlocked,
         activeAnomalyType: 'quantum_surge'
       }).opPerMin
-    ).toBeCloseTo(6, 6)
+    ).toBeCloseTo(2.4, 6)
     expect(
       getSynthesizerRates({ ...opsUnlocked, synthesizers: [0, 0, 0, 1] })
         .opPerMin
-    ).toBeCloseTo(12.5, 6)
+    ).toBeCloseTo(3.75, 6)
 
     const disabled = getSynthesizerRates(
       stateWith({

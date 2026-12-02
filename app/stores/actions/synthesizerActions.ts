@@ -33,10 +33,13 @@ export function buySynthesizer(
   const nextSynths = [...(store.synthesizers ?? [0, 0, 0, 0])]
   nextSynths[index] = currentQty + count
 
-  useGameStore.setState({
+  useGameStore.setState((s) => ({
     researchPoints: store.researchPoints - totalCost,
-    synthesizers: nextSynths
-  })
+    synthesizers: nextSynths,
+    ...(index === 2 && !s.operationEpochArrayActive
+      ? { operationEpochArrayActive: true }
+      : {})
+  }))
 
   if (!silent) playSound('purchase')
   markUnlocksDirty()

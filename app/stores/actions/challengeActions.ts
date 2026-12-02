@@ -53,7 +53,6 @@ function buildPreChallengeSnapshot(state: GameState): PreChallengeSnapshot {
     anomalyTimeRemaining: state.anomalyTimeRemaining,
     anomalySpawnRawDuration: state.anomalySpawnRawDuration,
     timeToNextAnomalyCheck: state.timeToNextAnomalyCheck,
-    manualOperationCycle: state.manualOperationCycle,
     lastPrestigeTime: state.stats.lastPrestigeTime,
     currentRunSeconds: state.stats.currentRunSeconds ?? 0,
     startedAt: Date.now()
@@ -100,7 +99,6 @@ function restoreRunFromSnapshot(
     anomalyTimeRemaining: snapshot.anomalyTimeRemaining ?? 0,
     anomalySpawnRawDuration: snapshot.anomalySpawnRawDuration ?? 0,
     timeToNextAnomalyCheck: snapshot.timeToNextAnomalyCheck ?? 180,
-    manualOperationCycle: snapshot.manualOperationCycle ?? null,
     preChallengeSnapshot: null,
     stats: {
       ...freshStore.stats,
@@ -180,7 +178,6 @@ export function enterChallenge(challengeId: string): void {
     automation: s.automation,
     currentOperationPoints: s.currentOperationPoints,
     operationArtifactsUnlocked: s.operationArtifactsUnlocked,
-    currentOperationCycle: s.currentOperationCycle,
     cfUpgrades: s.cfUpgrades,
     osUpgrades: s.osUpgrades,
     chronalFractures: s.chronalFractures,
