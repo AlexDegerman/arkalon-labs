@@ -8,9 +8,24 @@ import { playSound } from '@/hooks/useSound'
 export default function VictoryModal() {
   const isOpen = useUIStore((s) => s.victoryModalOpen)
   const payload = useUIStore((s) => s.victoryPayload)
+  const welcomeModalOpen = useUIStore((s) => s.welcomeModalOpen)
+  const updateModalOpen = useUIStore((s) => s.updateModalOpen)
+  const offlineModalOpen = useUIStore((s) => s.offlineModalOpen)
+  const challengeCompleteModalOpen = useUIStore(
+    (s) => s.challengeCompleteModalOpen
+  )
   const setOpen = useUIStore((s) => s.setVictoryModalOpen)
 
-  if (!isOpen || !payload) return null
+  if (
+    !isOpen ||
+    !payload ||
+    welcomeModalOpen ||
+    updateModalOpen ||
+    offlineModalOpen ||
+    challengeCompleteModalOpen
+  ) {
+    return null
+  }
 
   function handleContinue() {
     playSound('collect')
@@ -49,7 +64,7 @@ export default function VictoryModal() {
 
           <div className="p-3.5 rounded-xl bg-(--bg-elevated) border border-amber-400/40 text-center flex flex-col gap-1">
             <span className="text-[10px] font-mono uppercase tracking-widest text-amber-300 font-bold">
-              Trequinquagintillion & Node O10 Synchronized
+              Trequinquagintillion Threshold Synchronized
             </span>
             <span className="text-lg sm:text-xl font-black font-mono g-tqgs select-all">
               {formatPoints(payload.lifetimePoints)} RP
@@ -63,7 +78,7 @@ export default function VictoryModal() {
           <div className="grid grid-cols-2 gap-2 text-xs font-mono">
             <div className="p-2.5 rounded-lg bg-(--bg-elevated)/70 border border-(--border-default) flex flex-col gap-0.5">
               <span className="text-[9px] text-(--text-secondary) uppercase tracking-wider">
-                Session Playtime
+                Active Playtime
               </span>
               <span className="font-bold text-(--text-primary)">
                 {formatDuration(payload.totalPlaytimeSeconds)}
@@ -117,6 +132,31 @@ export default function VictoryModal() {
             Endless Mode remains open: push Dyson Swarm Level{' '}
             {(payload.dysonSwarmLevel ?? 0) + 1}, finish remaining Challenge
             tiers, or run custom builds in the Mutator Sandbox.
+          </div>
+
+          <div className="p-3 rounded-xl bg-(--bg-elevated)/70 border border-(--border-default) flex flex-col gap-2 font-mono">
+            <p className="text-[11px] text-(--text-secondary) leading-snug text-center">
+              Glad you enjoyed Arkalon Laboratories! Have feedback to share, or
+              want to try other games in the Arkalon series?
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <a
+                href="https://network.rpsleague.fi/feedback"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center py-2 px-2 rounded-lg border border-(--border-accent)/40 bg-(--border-accent)/10 text-[10px] font-bold uppercase tracking-wider text-(--text-accent) hover:bg-(--border-accent)/20 transition-colors"
+              >
+                Send Feedback ↗
+              </a>
+              <a
+                href="https://network.rpsleague.fi/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center py-2 px-2 rounded-lg border border-(--border-default) bg-(--bg-surface) text-[10px] font-bold uppercase tracking-wider text-(--text-primary) hover:border-(--border-accent) hover:text-(--text-accent) transition-colors"
+              >
+                Arkalon Games ↗
+              </a>
+            </div>
           </div>
 
           <button

@@ -366,11 +366,8 @@ export function checkEraTransition(state: GameState): void {
 
 let victoryTriggeredThisSession = false
 
-// Fires once when both Trequinquagintillion (10^162 RP) and Node O10 are reached
+// Fires once when Trequinquagintillion (10^162 RP) is reached outside challenges
 export function checkEndgameVictory(state: GameState): void {
-  const hasO10 =
-    state.completedResearchNodes.includes('O10') ||
-    Boolean(state.stats.o10EverCompleted)
   if (
     state.completedResearchNodes.includes('O10') &&
     !state.stats.o10EverCompleted
@@ -380,10 +377,15 @@ export function checkEndgameVictory(state: GameState): void {
     }))
   }
 
+  if (state.activeChallengeId) return
   if (victoryTriggeredThisSession) return
   if (state.tutorial.tutorialBeatsCompleted.includes('endgame_victory')) return
-  if (state.lifetimePoints < 10n ** 162n) return
-  if (!hasO10) return
+
+  const peakRP =
+    (state.stats.peakLifetimePoints ?? 0n) > state.lifetimePoints
+      ? (state.stats.peakLifetimePoints ?? 0n)
+      : state.lifetimePoints
+  if (peakRP < 10n ** 162n) return
 
   victoryTriggeredThisSession = true
   useGameStore.setState((s) => ({
@@ -407,7 +409,7 @@ export function checkEndgameVictory(state: GameState): void {
 
   playSound('fanfare')
   useUIStore.getState().setVictoryPayload({
-    lifetimePoints: state.lifetimePoints,
+    lifetimePoints: peakRP,
     totalPlaytimeSeconds: state.stats.totalSessionPlaytime,
     totalPrestiges:
       state.stats.totalPrestigesTier1 +
