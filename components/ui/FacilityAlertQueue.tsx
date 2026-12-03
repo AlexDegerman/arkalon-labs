@@ -68,7 +68,7 @@ export default function FacilityAlertQueue() {
           <p className="text-xs font-black font-mono uppercase tracking-wider leading-tight">
             {activeAlert.title}
           </p>
-          <p className="text-[11px] text-(--text-secondary) mt-0.5 leading-snug">
+          <p className="text-[11px] text-(--text-secondary) mt-0.5 leading-snug wrap-break-word">
             {activeAlert.message}
           </p>
         </div>

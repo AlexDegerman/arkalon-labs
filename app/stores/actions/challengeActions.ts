@@ -297,7 +297,7 @@ export function enterSandboxChallenge(
     priority: 1,
     variant: 'anomaly',
     title: 'Mutator Sandbox Engaged',
-    message: `Custom simulation active. Goal: ${targetRP.toString()} RP.`,
+    message: `Custom simulation active. Goal: ${formatPoints(targetRP)} RP.`,
     autoDismissMs: 6000
   })
 }
