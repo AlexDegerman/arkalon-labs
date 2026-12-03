@@ -169,14 +169,13 @@ export default function WelcomeModal() {
             onClick={handleEnter}
             className="w-full py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-150 cursor-pointer bg-(--border-accent) text-[#080c14] hover:brightness-110 font-mono shadow-[0_0_16px_rgba(0,240,255,0.35)]"
           >
-            INITIALIZE FACILITY
+            BEGIN RESEARCH
           </button>
 
           <div className="flex flex-col gap-0.5 text-[10px] font-mono text-(--text-secondary)">
             <p>Your session is secured on this device.</p>
             <p>
-              Save your recovery code on the Network Hub to protect your
-              progress.
+              Save your recovery code through Settings to protect your progress.
             </p>
           </div>
         </div>

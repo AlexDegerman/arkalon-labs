@@ -50,8 +50,8 @@ function ClassifiedDossierCard({
       </div>
 
       <p className="text-[11px] font-mono text-(--text-secondary)/50 italic leading-snug">
-        Telemetry redacted. Stabilize spatial anomalies or run excavation probes
-        to recover fragments.
+        Fragment unrecovered. Complete discovery directive to synchronize
+        artifact.
       </p>
 
       <div className="pt-2 border-t border-(--border-default)/30 text-[10px] font-mono text-(--text-secondary)/60 flex justify-between gap-2 flex-wrap">

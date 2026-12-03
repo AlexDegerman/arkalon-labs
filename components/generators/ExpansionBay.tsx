@@ -77,7 +77,7 @@ function ExpansionBay({ nextHiddenIndex }: Props) {
       <div className="flex items-center gap-2 z-10">
         <span className="w-1.5 h-1.5 rounded-full bg-(--border-accent)" />
         <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-(--text-secondary)">
-          Stasis Chamber // Next Arrival
+          Expansion Bay // Next Equipment
         </span>
       </div>
       <div className="w-full flex flex-wrap items-center gap-x-2 gap-y-1.5">

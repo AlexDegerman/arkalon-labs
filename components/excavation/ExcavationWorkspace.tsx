@@ -145,7 +145,7 @@ export default function ExcavationWorkspace() {
       <SectorStarmap />
       {!hasRelic9 && (
         <div className="px-2.5 py-1.5 rounded-xl border border-cyan-400/30 bg-cyan-950/20 font-mono text-[10px] text-cyan-200 flex items-center justify-between gap-2">
-          <span>Void Compass Relic Pity (Unstable/Void Scans):</span>
+          <span>Void Compass Calibration Tracking (Unstable/Void Scans):</span>
           <strong className="text-cyan-300 font-black">
             {Math.min(8, relic9Pity)}/8 Guaranteed
           </strong>

@@ -75,7 +75,7 @@ export const THEME_CONFIG: Record<
     isUnlocked: (s) => s.totalPrestigesTier2 >= 1
   },
   void: {
-    label: 'Absolute Void',
+    label: 'Silver Monolith',
     borderAccent: '#cbd5e1',
     textAccent: '#f1f5f9',
     unlockHint: 'Tier III Prestige',

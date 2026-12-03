@@ -45,7 +45,7 @@ export default function OfflineModal() {
               id="offline-title"
               className="text-xs sm:text-sm font-mono font-black uppercase tracking-wider text-(--text-primary)"
             >
-              Facility Diagnostic // Reintegration
+              Facility Report // Offline Progress
             </h3>
           </div>
           <button

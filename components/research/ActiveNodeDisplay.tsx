@@ -46,7 +46,7 @@ function ActiveNodeDisplay({ slotIndex }: Props) {
     return (
       <div className="card rounded-xl px-3 py-1.5 flex items-center justify-center border-dashed border-(--border-default)/70 bg-(--bg-surface)/40">
         <p className="text-[11px] font-mono text-(--text-secondary)/60 uppercase tracking-wider">
-          Slot {slotIndex + 1} // Idle
+          Slot {slotIndex + 1} // Available
         </p>
       </div>
     )
