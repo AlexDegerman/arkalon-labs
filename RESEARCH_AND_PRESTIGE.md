@@ -124,8 +124,8 @@ Unlocked per branch upon completing **Tier 8** (`C8`, `E8`, `R8`, `O8`). Infinit
 
 - **Unlock Gate:** **Chronos Array** megaproject complete + `10³⁵` (`100.00 Decillion`) lifetime RP.
 - **Gain Formula:** `floor(10 * ((lifetimeRP / 10^35) ^ 0.2) * R8)` (capped at `2,000,000,000`).
-- **Resets:** Everything from Tier I plus unspent AR balance, Synthesizers, infinite research levels & `O6` bypass charge, and active relic sockets (emptied, keeping all unlocked relics & levels).
-- **Retains:** Standard research (`C1–O10`), active timers & queue, AR & CF upgrades, permanent **Resonance Memory** AR floor (preserving pre-reset counted AR), completed megaprojects, unlocked relics/levels/presets/Dust, achievements, Operations, and Omni-Spars.
+- **Resets:** Everything from Tier I plus unspent AR balance, Synthesizers, and infinite research levels & `O6` bypass charge.
+- **Retains:** Standard research (`C1–O10`), active timers & queue, AR & CF upgrades, permanent **Resonance Memory** AR floor (preserving pre-reset counted AR), completed megaprojects, unlocked relics/levels/sockets/presets/Dust, achievements, Operations, and Omni-Spars.
 
 ### Tier III — Singular Synthesis (OS)
 

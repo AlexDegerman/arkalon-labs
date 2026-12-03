@@ -374,6 +374,7 @@ let autoPrestigeTier: 1 | 2 | 0 = 0
 let stallTrackedRunTime = -1
 let stallWindowStartSec = 0
 let stallWindowBasePPS = 0n
+let stallLatched = false
 
 function checkAutoPrestige(store: GameState): void {
   // EC3 challenge: forced recursive collapse every 5 minutes (300s interval)
@@ -500,14 +501,19 @@ function checkAutoPrestige(store: GameState): void {
         const mode = store.autoPrestigeMode ?? 'ratio'
         let shouldPrestige = false
 
+        if (mode !== 'stall') {
+          stallLatched = false
+        }
+
         if (mode === 'target') {
           shouldPrestige = arGain >= (store.autoPrestigeTargetAR ?? 1000)
         } else if (mode === 'ratio') {
-          const ratio = store.autoPrestigeRatio ?? 2
-          const baselineAR = Math.max(
-            store.arkalonResonance,
+          const ratio = Math.max(0.1, store.autoPrestigeRatio ?? 2)
+          const memoryFloor = Math.min(
+            500_000,
             Math.floor((store.resonanceMemoryAR ?? 0) * 0.25)
           )
+          const baselineAR = Math.max(store.arkalonResonance, memoryFloor)
           const target = Math.min(
             1_500_000_000,
             Math.max(25, Math.floor(baselineAR * ratio))
@@ -519,16 +525,30 @@ function checkAutoPrestige(store: GameState): void {
             stallTrackedRunTime = store.stats.lastPrestigeTime
             stallWindowStartSec = runElapsed
             stallWindowBasePPS = current
+            stallLatched = false
+          } else if (stallLatched) {
+            if (
+              stallWindowBasePPS > 0n &&
+              current > (stallWindowBasePPS * 105n) / 100n
+            ) {
+              stallLatched = false
+              stallWindowStartSec = runElapsed
+              stallWindowBasePPS = current
+            } else {
+              shouldPrestige = true
+            }
           } else if (runElapsed - stallWindowStartSec >= 15) {
             if (
               runElapsed >= 45 &&
               stallWindowBasePPS > 0n &&
               current <= (stallWindowBasePPS * 101n) / 100n
             ) {
+              stallLatched = true
               shouldPrestige = true
+            } else {
+              stallWindowStartSec = runElapsed
+              stallWindowBasePPS = current
             }
-            stallWindowStartSec = runElapsed
-            stallWindowBasePPS = current
           }
         }
 
@@ -598,4 +618,5 @@ export function resetTickSession(): void {
   stallTrackedRunTime = -1
   stallWindowStartSec = 0
   stallWindowBasePPS = 0n
+  stallLatched = false
 }

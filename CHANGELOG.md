@@ -2,6 +2,16 @@
 
 All notable changes to the platform will be documented in this file.
 
+## [1.0.2] - Relic Persistence & Auto-Prestige Fix (03.12.2026)
+
+### Changed
+
+- **Relic Socket Persistence:** Preserved equipped `relicSlots` across `buildTier2ResetState` and `buildTier3ResetState` in `lib/prestigeCalc.ts`, eliminating manual re-socketing after Tier II and Tier III prestiges.
+
+### Fixed
+
+- **Auto-Prestige Stall & Ratio Modes:** Added `stallLatched` state in `checkAutoPrestige` (`app/stores/actions/tickActions.ts`) so `PPS Stall` holds through its 3-second countdown instead of resetting `stallWindowStartSec` on the next tick. Capped the `resonanceMemoryAR` floor at `500,000` in `ratio` mode and lowered the `AutomationPanel` ratio input minimum from `1` to `0.1`.
+
 ## [1.0.1] - AC5 Challenge bugfix (02.12.2026)
 
 ### Fixed

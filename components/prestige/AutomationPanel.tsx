@@ -210,13 +210,16 @@ export default function AutomationPanel() {
               </span>
               <input
                 type="number"
-                step="0.5"
-                min={1}
+                step="0.1"
+                min={0.1}
                 max={100}
                 value={autoPrestigeRatio}
                 onChange={(e) =>
                   useGameStore.setState({
-                    autoPrestigeRatio: Math.max(1, Number(e.target.value) || 1)
+                    autoPrestigeRatio: Math.max(
+                      0.1,
+                      Number(e.target.value) || 0.1
+                    )
                   })
                 }
                 className="w-20 bg-(--bg-elevated) border border-(--border-default) px-2 py-0.5 rounded text-right font-bold text-cyan-300 focus:outline-none focus:border-cyan-400"

@@ -12,7 +12,6 @@ import {
 } from '@/constants/game'
 import { getRelicARBonus } from '@/lib/relicEffects'
 import { makeInitialState } from '@/app/stores/gameStore'
-import { getRelicSlotCount } from './relicDefs'
 import { getActiveSlotCount, getResearchQueueMax } from './researchNodes'
 import { getCountedAR } from './productionEngine'
 import { bigIntLog10 } from './format'
@@ -255,7 +254,6 @@ export function buildTier2ResetState(
     state.resonanceMemoryAR ?? 0,
     getCountedAR(state)
   )
-  const slotCount = getRelicSlotCount(state)
   const standardCompleted = state.completedResearchNodes.filter(
     (id) => !id.endsWith('_INF')
   )
@@ -276,12 +274,7 @@ export function buildTier2ResetState(
     // Keep standard research (C1-O10), active timers, and queue; reset infinite research & O6 charge
     completedResearchNodes: standardCompleted,
     o6BypassUsed: false,
-    infiniteResearchLevels: {},
-
-    // Reset relic slots but keep unlocked relics and levels
-    relicSlots: Array.from({ length: slotCount }, () => ({
-      relicId: null as number | null
-    }))
+    infiniteResearchLevels: {}
   }
 }
 
@@ -390,7 +383,6 @@ export function getPrestigeResetSummary(
         'Everything from Tier I',
         'Arkalon Resonance balance',
         'Synthesizers',
-        'Equipped relic sockets (emptied; relics & levels kept)',
         'Infinite research levels & O6 bypass charge'
       ],
       retains: [
@@ -399,7 +391,7 @@ export function getPrestigeResetSummary(
         'Chronal Fracture upgrades',
         'Resonance Memory AR floor',
         'Completed Megaprojects',
-        'Relics, levels and artifact dust (re-socket via Presets)',
+        'Relics, levels, sockets and artifact dust',
         'Anomalous Operations progress',
         'Achievements',
         'Omni-Spars'
@@ -411,8 +403,7 @@ export function getPrestigeResetSummary(
     resets: [
       'Everything from Tier II',
       'Chronal Fracture balance',
-      'Economic AR and CF upgrades (including Deep Research Slots 3rd slot)',
-      'Equipped relic sockets (emptied; relics & levels kept)'
+      'Economic AR and CF upgrades (including Deep Research Slots 3rd slot)'
     ],
     retains: [
       'Standard research (C1–O10), active timers & queue',
@@ -420,7 +411,7 @@ export function getPrestigeResetSummary(
       'QoL & Automation unlocks',
       'Resonance Memory AR floor',
       'Completed Megaprojects',
-      'Relics, levels and artifact dust',
+      'Relics, levels, sockets and artifact dust',
       'Anomalous Operations progress',
       'Achievements'
     ]

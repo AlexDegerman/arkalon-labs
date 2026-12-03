@@ -8,11 +8,20 @@ export interface UpdateEntry {
 // Version history for the UpdateModal and Updates page.
 export const UPDATES: UpdateEntry[] = [
   {
+    id: 'v1.0.2-patch',
+    version: '1.0.2',
+    date: '03.12.2026',
+    changes: [
+      'Equipped Relic sockets now persist across Tier II and Tier III prestiges, removing the need to re-equip your loadout after every reset.',
+      'Fixed Auto-Prestige PPS Stall mode canceling mid-countdown, and lowered the Multiplier Ratio minimum to 0.1x so Tier I auto-prestige continues triggering reliably past the 500K AR softcap.'
+    ]
+  },
+  {
     id: 'v1.0.1-patch',
     version: '1.0.1',
     date: '02.12.2026',
     changes: [
-      'Resolved a critical hardlock in Advanced Challenge AC5 (Module Overload) where the 10x cost multiplier prevented purchasing the initial Research Desk. Starting RP in challenge simulations now scales with active generator cost multipliers.',
+      'Resolved a critical hardlock in Advanced Challenge AC5 (Module Overload) where the 10x cost multiplier prevented purchasing the initial Research Desk. Starting RP in challenge simulations now scales with active generator cost multipliers.'
     ]
   },
   {

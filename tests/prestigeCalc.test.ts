@@ -442,8 +442,7 @@ describe('prestigeCalc', () => {
     expect(patch.researchQueue).toEqual(['E1'])
     expect(patch.o6BypassUsed).toBe(false)
     expect(patch.resonanceMemoryAR).toBe(310)
-    expect(patch.relicSlots).toHaveLength(5)
-    expect(patch.relicSlots?.every((s) => s.relicId === null)).toBe(true)
+    expect(patch.relicSlots).toBeUndefined()
     expect(patch.unlockedRelics).toBeUndefined()
     expect(patch.relicLevels).toBeUndefined()
   })
@@ -569,6 +568,7 @@ describe('prestigeCalc', () => {
       'Standard research (C1–O10), active timers & queue'
     )
     expect(tier2.retains).toContain('Resonance Memory AR floor')
+    expect(tier2.retains).toContain('Relics, levels, sockets and artifact dust')
     expect(tier2.retains).toContain('Omni-Spars')
 
     const tier3 = getPrestigeResetSummary(3, plain)
