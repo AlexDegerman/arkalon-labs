@@ -75,16 +75,18 @@ export function checkMegaprojectCompletion(): void {
       megaprojectRPAbsorbed: 0n
     })
 
-    playSound('fanfare')
     useGameStore.getState().recalcPPS()
 
-    useUIStore.getState().pushAlert({
-      priority: 0,
-      variant: 'unlock',
-      title: 'Dyson Swarm Array Completed',
-      message: `Swarm Level ${nextLevel} operational (Asymptotic Exponent & +10% Global RP). Constructing next satellite array.`,
-      autoDismissMs: 6000
-    })
+    if (nextLevel === 1 || nextLevel % 10 === 0) {
+      playSound(nextLevel === 1 ? 'fanfare' : 'collect')
+      useUIStore.getState().pushAlert({
+        priority: 2,
+        variant: 'unlock',
+        title: 'Dyson Swarm Array Completed',
+        message: `Swarm Level ${nextLevel} operational (Asymptotic Exponent & +10% Global RP).`,
+        autoDismissMs: 4000
+      })
+    }
     return
   }
 
