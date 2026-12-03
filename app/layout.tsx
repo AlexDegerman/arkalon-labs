@@ -32,14 +32,19 @@ export const metadata: Metadata = {
     siteName: 'Arkalon Laboratories',
     images: [
       {
-        url: 'https://labs.rpsleague.fi/brand/icon-512.png',
-        width: 512,
-        height: 512,
+        url: 'https://labs.rpsleague.fi/brand/labs-pc.png',
         alt: 'Arkalon Laboratories'
       }
     ],
     locale: 'en_US',
     type: 'website'
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Arkalon Laboratories',
+    description:
+      'Sci-fi idle incremental game. Upgrade facility equipment, rack up research points, automate complex operations, and scale beyond 10^162.',
+    images: ['https://labs.rpsleague.fi/brand/labs-pc.png']
   },
   icons: {
     icon: [
