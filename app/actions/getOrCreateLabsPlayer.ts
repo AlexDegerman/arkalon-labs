@@ -59,7 +59,7 @@ export async function getOrCreateLabsPlayer() {
         'Content-Type': 'application/json',
         'x-internal-secret': process.env.INTERNAL_SERVICE_SECRET || ''
       },
-      ...(coreId ? { body: JSON.stringify({ coreId }) } : {}),
+      body: JSON.stringify({ coreId: coreId || undefined, sourceApp: 'labs' }),
       signal: AbortSignal.timeout(5000)
     })
 
@@ -99,7 +99,7 @@ export async function getOrCreateLabsPlayer() {
           'Content-Type': 'application/json',
           'x-internal-secret': process.env.INTERNAL_SERVICE_SECRET || ''
         },
-        body: JSON.stringify({ coreId }),
+        body: JSON.stringify({ coreId, sourceApp: 'labs' }),
         signal: AbortSignal.timeout(3000)
       })
       if (res.ok) {
