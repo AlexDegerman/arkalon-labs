@@ -606,6 +606,23 @@ export function calculateOfflineProgress(
         : 0
       : anomalyResearchSpeed * r4Boost
 
+    simState.researchPoints = currentRP
+    simState.lifetimePoints = simLifetime
+    simState.activeAnomalyType = activeAnomalyType
+    simState.anomalyTimeRemaining = anomalyTimeRemaining
+    simState.anomalySpawnRawDuration = anomalySpawnRawDuration
+    simState.activeMegaprojectId = activeMegaprojectId
+    simState.megaprojectRPAbsorbed = megaprojectRPAbsorbed
+    simState.dysonSwarmLevel = dysonSwarmLevel
+    simState.completedMegaprojects = completedMegaprojects
+    simState.stats = {
+      ...state.stats,
+      currentRunSeconds: Math.floor(simCurrentRunSeconds)
+    }
+
+    const segPPS = recalculatePPS(simState)
+    const segRates = getSynthesizerRates(simState)
+
     let dt = remainingElapsed
 
     if (step < 16) {
@@ -635,24 +652,35 @@ export function calculateOfflineProgress(
           dt = Math.min(dt, timeToR7Expiry)
         }
       }
+
+      if (
+        activeMegaprojectId &&
+        state.megaprojectAllocationPercent > 0 &&
+        rpTimeBudget > 0
+      ) {
+        const cost = getEffectiveConstructionCost(activeMegaprojectId, simState)
+        const needed =
+          cost > megaprojectRPAbsorbed ? cost - megaprojectRPAbsorbed : 0n
+        if (needed > 0n) {
+          const allocPercent = BigInt(state.megaprojectAllocationPercent)
+          const absorptionMult =
+            getMegaprojectPhase('chronos_array', simState) >= 3 ? 120n : 100n
+          const rateNumerator = segPPS * effBn * allocPercent * absorptionMult
+          if (rateNumerator > 0n) {
+            const remMsBn = BigInt(Math.ceil(remainingElapsed * 1000))
+            const neededMsBn =
+              (needed * 10_000_000_000n + rateNumerator - 1n) / rateNumerator +
+              10n
+            if (neededMsBn <= remMsBn) {
+              const timeToMega = Math.max(0.1, Number(neededMsBn) / 1000)
+              dt = Math.min(dt, timeToMega)
+            }
+          }
+        }
+      }
     }
 
     simCurrentRunSeconds += dt
-    simState.researchPoints = currentRP
-    simState.lifetimePoints = simLifetime
-    simState.activeAnomalyType = activeAnomalyType
-    simState.anomalyTimeRemaining = anomalyTimeRemaining
-    simState.anomalySpawnRawDuration = anomalySpawnRawDuration
-    simState.activeMegaprojectId = activeMegaprojectId
-    simState.megaprojectRPAbsorbed = megaprojectRPAbsorbed
-    simState.dysonSwarmLevel = dysonSwarmLevel
-    simState.stats = {
-      ...state.stats,
-      currentRunSeconds: Math.floor(simCurrentRunSeconds)
-    }
-
-    const segPPS = recalculatePPS(simState)
-    const segRates = getSynthesizerRates(simState)
     synthDustExact += segRates.dustPerSec * dt * efficiency
     synthOpExact += segRates.opPerSec * dt * efficiency
 

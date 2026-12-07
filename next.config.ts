@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: 'standalone',
   poweredByHeader: false,
+  devIndicators: false,
   experimental: {
     serverActions: {
       allowedOrigins: [

@@ -365,7 +365,7 @@ describe('offlineCalc', () => {
     )
     expect(completing.megaprojectCompletedId).toBe('chronos_array')
     expect(completing.megaprojectRPEarned).toBe(1_000n)
-    expect(completing.rpEarned).toBe(1_799_167n)
+    expect(completing.rpEarned).toBe(2_698_252n)
     expect(completing.cachedMegaprojectRPAbsorbed).toBe(0n)
 
     const completePatch = applyOfflineProgress(base, completing)
@@ -398,8 +398,8 @@ describe('offlineCalc', () => {
     )
     expect(dyson.cachedDysonSwarmLevel).toBe(1)
     expect(dyson.megaprojectCompletedId).toBeNull()
-    expect(dyson.megaprojectRPEarned).toBe(500n)
-    expect(dyson.cachedMegaprojectRPAbsorbed).toBe(0n)
+    expect(dyson.megaprojectRPEarned).toBe(37_633_932n)
+    expect(dyson.cachedMegaprojectRPAbsorbed).toBe(37_633_432n)
 
     const dysonPatch = applyOfflineProgress(base, dyson)
     expect(dysonPatch.dysonSwarmLevel).toBe(1)
