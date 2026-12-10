@@ -26,6 +26,8 @@ export function useKeyboardShortcuts(enabled = true) {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (!enabledRef.current) return
+      // Friends drawer owns the keyboard while open, including chat typing
+      if (useUIStore.getState().friendsDrawerOpen) return
       // Don't fire if user is typing in an input
       const target = e.target as HTMLElement
       const tag = target.tagName.toLowerCase()

@@ -44,6 +44,10 @@ interface UIStore {
   // Settings panel visibility
   settingsPanelOpen: boolean
 
+  // Friends drawer visibility
+  friendsDrawerOpen: boolean
+  setFriendsDrawerOpen: (open: boolean) => void
+
   // Keybinds info modal visibility
   hotkeyModalOpen: boolean
   hotkeyFromSettings: boolean
@@ -142,6 +146,8 @@ export const useUIStore = create<UIStore>((set, get) => ({
   activeAlert: null,
   terminalLines: [],
   settingsPanelOpen: false,
+  friendsDrawerOpen: false,
+  setFriendsDrawerOpen: (friendsDrawerOpen) => set({ friendsDrawerOpen }),
   hotkeyModalOpen: false,
   hotkeyFromSettings: false,
   welcomeModalOpen: false,
@@ -246,7 +252,7 @@ export const useUIStore = create<UIStore>((set, get) => ({
   setBulkAmount: (bulkAmount) => set({ bulkAmount }),
 
   setModuleBulkAmount: (moduleBulkAmount) => set({ moduleBulkAmount }),
-  
+
   setArBulkAmount: (arBulkAmount) => set({ arBulkAmount }),
 
   setGeneratorSort: (generatorSort) => {

@@ -1,9 +1,25 @@
 @import "tailwindcss";
 
+@source "../node_modules/@alexdegerman/arkalonfriends/dist";
+
 /* 1. Register Tailwind v4 Theme Fonts */
 @theme {
   --font-sans: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-jetbrains-mono), monospace;
+}
+
+/* Friends package tokens, these follow the active facility theme */
+@theme inline {
+  --color-surface-panel: var(--bg-primary);
+  --color-surface-card: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-border-default: var(--border-default);
+  --color-border-subtle: var(--border-default);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-secondary);
+  --color-text-inverted: #ffffff;
+  --color-status-fail: #ef4444;
+  --color-status-success: var(--status-success);
 }
 
 .title-labs {
@@ -48,6 +64,9 @@
   --liquid-secondary: #0077b6;
   --liquid-crest: #ffffff;
   --liquid-glow: rgba(0, 240, 255, 0.45);
+  --accent: var(--border-accent);
+  --text-on-accent: var(--bg-primary);
+  --status-away: var(--status-warning);
 }
 
 /* Theme: Matrix Terminal Green */

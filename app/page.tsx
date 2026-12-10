@@ -14,6 +14,8 @@ import GameBootstrap from '@/components/layout/GameBootstrap'
 import SettingsPanel from '@/components/settings/SettingsPanel'
 import SettingsButton from '@/components/ui/SettingsButton'
 import { ArkalonNetworkWidget } from '@/components/ui/ArkalonNetworkWidget'
+import FriendsBridge from '@/components/friends/FriendsBridge'
+import FriendsButton from '@/components/friends/FriendsButton'
 import OfflineModal from '@/components/modals/OfflineModal'
 import HotkeyModal from '@/components/modals/HotkeyModal'
 import ChallengeCompleteModal from '@/components/modals/ChallengeCompleteModal'
@@ -35,7 +37,7 @@ function HeaderMuteButton() {
         'flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg border transition-colors cursor-pointer',
         muted
           ? 'border-red-500/50 bg-red-500/15 text-red-400 hover:bg-red-500/25'
-          : 'border-(--border-default) bg-(--bg-elevated) text-(--text-secondary) hover:text-(--text-primary) hover:border-(--border-accent)'
+          : 'border-(--border-default) bg-bg-elevated text-text-muted hover:text-text-primary hover:border-(--border-accent)'
       ].join(' ')}
     >
       {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
@@ -46,7 +48,7 @@ function HeaderMuteButton() {
 export default function GamePage() {
   const crtScanlines = useGameStore((s) => s.settings.crtScanlines)
   return (
-    <div className="flex flex-col h-dvh overflow-hidden bg-(--bg-primary) text-(--text-primary)">
+    <div className="flex flex-col h-dvh overflow-hidden bg-surface-panel text-text-primary">
       <FacilityAlertQueue />
       <WelcomeModal />
       <UpdateModal />
@@ -56,6 +58,7 @@ export default function GamePage() {
       <VictoryModal />
       <ClientUpdateBanner />
       <GameBootstrap />
+      <FriendsBridge />
       <SettingsPanel />
 
       {/* CRT Scanline Retro Layer */}
@@ -76,11 +79,12 @@ export default function GamePage() {
             <span className="sm:hidden">Arkalon Labs</span>
           </span>
           <span className="hidden md:inline text-(--border-default)">//</span>
-          <span className="hidden md:inline font-mono text-xs text-(--text-secondary) truncate">
+          <span className="hidden md:inline font-mono text-xs text-text-muted truncate">
             Primary Command Engine
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          <FriendsButton />
           <HeaderMuteButton />
           <ArkalonNetworkWidget theme="dark" />
           <div className="hidden sm:block">
@@ -113,7 +117,6 @@ export default function GamePage() {
       {/* Mobile Master Screen (< 1024px) */}
       <MobileScreen />
       <MobileNav />
-
     </div>
   )
 }
