@@ -12,6 +12,7 @@ dist
 .env
 .env.*
 !.env.example
+.npmrc
 
 # Version control
 .git
