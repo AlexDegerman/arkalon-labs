@@ -2,6 +2,18 @@
 
 All notable changes to the platform will be documented in this file.
 
+## [1.1.0] - Arkalon Friends (09.12.2026)
+
+### Added
+
+- **Shared Friend List:** Integrated `@alexdegerman/arkalonfriends` `0.3.3` as a header **Friends** button and slide-in `FriendsDrawer` with friend list, requests, blocked list, private notes, presence and friends-only chat. All friend data and rules are owned by Arkalon Network; Labs stores nothing friend-related and reaches the hub through 16 server actions built on `createFriendActions`.
+- **Presence & Badges:** `usePresenceHeartbeat` reports the `labs` app slug, so friends see Labs as the current app and in mutual app badges. The header button carries a combined badge for pending requests and unread messages from a shared `useFriendsSummary` poller.
+- **Theme-Aware Token Bridge:** Package tokens map onto the facility theme variables through `@theme inline`, so the drawer, accent buttons, chat bubbles and focus rings follow all five interface themes.
+
+### Changed
+
+- **Hotkeys:** `useKeyboardShortcuts` is paused while the friends drawer is open, so chat typing never triggers game shortcuts.
+
 ## [1.0.2] - Relic Persistence & Auto-Prestige Fix (03.12.2026)
 
 ### Changed

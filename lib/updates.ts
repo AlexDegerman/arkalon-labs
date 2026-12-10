@@ -8,6 +8,17 @@ export interface UpdateEntry {
 // Version history for the UpdateModal and Updates page.
 export const UPDATES: UpdateEntry[] = [
   {
+    id: 'v1.1.0-friends',
+    version: '1.1.0',
+    date: '09.12.2026',
+    changes: [
+      'Friends have arrived: open the new Friends button in the header to see your friend list, who is online, and which Arkalon app each friend is playing.',
+      'Add friends by Short ID or nickname, accept or decline requests, and chat privately with your friends.',
+      'Keep private notes on your friends, and block or report players when needed.',
+      'Your friend list is shared with Arkalon Network and every other Arkalon app, so the same friends follow you everywhere.'
+    ]
+  },
+  {
     id: 'v1.0.2-patch',
     version: '1.0.2',
     date: '03.12.2026',
