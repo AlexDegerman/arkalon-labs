@@ -427,14 +427,22 @@ describe('server actions', () => {
     const coreId = freshUuid()
     login(coreId)
     const fetchMock = vi.mocked(fetch)
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ nickname: 'NewNick' })
-    } as Response)
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ valid: true })
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ nickname: 'NewNick' })
+      } as Response)
 
     const result = await rerollPlayerName()
     expect(result).toEqual({ success: true, nickname: 'NewNick' })
     expect(String(fetchMock.mock.calls[0][0])).toBe(
+      'http://hub.test/api/identity/verify'
+    )
+    expect(String(fetchMock.mock.calls[1][0])).toBe(
       'http://hub.test/api/identity/reroll'
     )
     const [sql, params] = mockClient.query.mock.calls[0] as [string, unknown[]]
