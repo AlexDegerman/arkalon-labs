@@ -68,7 +68,8 @@ export async function getOrCreateLabsPlayer() {
     }
 
     const data = await res.json()
-    coreId = coreId ?? data.coreId
+    // The hub returns the existing identity when the cookie id is known
+    coreId = data.coreId
     sessionToken = data.sessionToken
     nickname = data.nickname
     networkShortId = data.shortId
@@ -83,14 +84,17 @@ export async function getOrCreateLabsPlayer() {
       path: '/',
       maxAge: ONE_YEAR
     })
-    cookieStore.set(SESSION_COOKIE, sessionToken!, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV !== 'development',
-      sameSite: 'lax',
-      ...(domain ? { domain } : {}),
-      path: '/',
-      maxAge: THIRTY_DAYS
-    })
+    // No token comes back while the identity still has a live session elsewhere
+    if (sessionToken) {
+      cookieStore.set(SESSION_COOKIE, sessionToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV !== 'development',
+        sameSite: 'lax',
+        ...(domain ? { domain } : {}),
+        path: '/',
+        maxAge: THIRTY_DAYS
+      })
+    }
   } else {
     try {
       const res = await fetch(`${networkUrl}/api/identity/provision`, {
