@@ -35,7 +35,6 @@ interface TotalsRow {
   challenge_tiers: string
   relics: string
   achievements: string
-  omega_players: string
   capped_players: string
 }
 
@@ -77,7 +76,6 @@ const TOTALS_SQL = `
     COALESCE(SUM(challenge_tiers), 0)::text AS challenge_tiers,
     COALESCE(SUM(relics_count), 0)::text AS relics,
     COALESCE(SUM(achievements_count), 0)::text AS achievements,
-    COUNT(*) FILTER (WHERE prestiges_t3 > 0)::text AS omega_players,
     COUNT(*) FILTER (WHERE all_time_rp >= 10::numeric ^ 1000)::text AS capped_players
   FROM player_metrics
 `
@@ -190,7 +188,6 @@ export async function GET(request: Request) {
         challenge_tiers_completed_total: big(t.challenge_tiers),
         relics_owned_total: big(t.relics),
         achievements_unlocked_total: big(t.achievements),
-        omega_convergence_players: big(t.omega_players),
         capped_players: big(t.capped_players)
       },
       distributions: buildDistributions(standingRes.rows)
