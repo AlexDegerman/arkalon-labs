@@ -1,6 +1,6 @@
 # 🧪 Test Suite
 
-Focused Vitest unit and integration suite (**92 tests across 10 suites**) covering the `BigInt` production engine, segmented bulk pricing, nested prestige resets, research and relic systems, rotating operations epochs, stepped offline simulation, save persistence, store/challenge state machines, and server boundaries.
+Focused Vitest unit and integration suite (**103 tests across 12 suites**) covering the `BigInt` production engine, segmented bulk pricing, nested prestige resets, research and relic systems, rotating operations epochs, stepped offline simulation, save persistence, friends wiring, store/challenge state machines, and server boundaries.
 
 ---
 
@@ -24,11 +24,13 @@ Persistence and server boundary tests run under `jsdom` with mocked `pg` pools, 
 - **Offline Simulation (`tests/offlineCalc.test.ts`)**: Tests `calculateOfflineProgress` and `applyOfflineProgress` across `8h` / `12h` (`Chronos Loom`) / `24h` (`R9`) window caps, efficiency stacking (`0.5` base + `E1` + `E2` + `SC9` + `Relic 5` + `Omega Phase 3`, capped at `1.0`), `2x` operation-anomaly OP rates, stepped mid-offline research completions and auto-queue advances (`AC3` anomaly-only tick freeze), anomaly expirations, megaproject RP absorption and repeatable `dyson_swarm` level-ups, probe scan/repair/auto-relaunch cycles, `EC3` 5-minute recursive collapses, and `MAX_RP_HARD_CAP` clamping.
 - **Save Serialization & Migration (`tests/saveGame.test.ts`)**: Validates full `serialiseState → deserialiseState` round-trips for `BigInt` values, synthesizers, presets, operations epochs/seals, and `PreChallengeSnapshot`, UTF-8/Base64 `exportSave → importSave` round-trips, rejection of corrupt strings or orphaned challenge saves missing snapshots, v2 → v3 migration, and deserialization sanitization (clamping negative quantities, invalid relic IDs/levels, malformed probes, unknown nodes, and `R_INF` cap `299`).
 - **Server Actions & Health Route (`tests/serverActions.test.ts`)**: Verifies `saveState` authorization checks, negative/future-timestamp/`currentPoints > lifetimePoints + 1000n` sanity validation, 30-second rate limiting, and parameterized PostgreSQL upserts; `loadState` column reconstruction, `_serverCycleNumber` computation, empty-row handling, and offline fallback; `getOrCreateLabsPlayer` Hub `/api/identity/provision` provisioning, `.rpsleague.fi` cookie flags, and `players` upsert; and `GET /api/health` returning `200` (`db: 'ok'`) vs. `503` (`db: 'error'`).
+- **Friends Actions & Session (`tests/friendsActions.test.ts`)**: Verifies `app/actions/friends.ts` exports only the 16 expected action functions, handles signed-out calls without calling `fetch`, forwards `removeFriend` with the `x-internal-secret` header and session `coreId`, passes the `labs` slug in `reportPresence` and `reportUser`, propagates network failures vs. Hub `200` errors, and validates `resolveCoreId` cookie checks and zero-argument contract.
 
 ---
 
 ## 🎮 Store, Challenge & Progression Coverage
 
-Client state integration tests exercise Zustand store actions, `100ms` tick behavior, challenge snapshotting, and progression watchers.
+Client state integration tests exercise Zustand store actions, `100ms` tick behavior, challenge snapshotting, friends UI wiring, and progression watchers.
 
 - **Store Actions, Challenges & Unlocks (`tests/storeAndChallenges.test.ts`)**: Validates `buyGenerator`, `buyMaxAllGenerators`, `buySynthesizer`, and `buyModule` RP deductions and PPS updates; `enterChallenge` / `exitChallenge` snapshot capture and exact pre-challenge run restoration across wins, abandons, `EC2` type-switching, and custom `SANDBOX` runs; `tick()` `100ms` RP accumulation, megaproject siphoning, and `EC3` forced collapses; and `checkUnlocks` staggered feature unlocks alongside `checkAchievements` milestone evaluation.
+- **Friends Widget & Bridge (`tests/friendsWidget.test.tsx`)**: Verifies `FriendsButton` notification pip visibility at `total === 0` vs. `total > 0`, opening the drawer on click and closing via `onClose` through `useUIStore`, and passing `app="labs"` to `FriendsDrawer` inside `FriendsBridge`.
