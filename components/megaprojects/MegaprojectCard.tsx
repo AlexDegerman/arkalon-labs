@@ -274,7 +274,7 @@ function MegaprojectCard({ def }: Props) {
           )}
           {def.requiresAR !== undefined && (
             <RequirementRow
-              label="Arkalon Resonance"
+              label="Unspent Arkalon Resonance"
               required={BigInt(def.requiresAR)}
               current={BigInt(currentAR)}
             />
