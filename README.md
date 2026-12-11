@@ -221,8 +221,8 @@ Planned improvements:
 
 - Supported platforms: Modern desktop and mobile browsers, including Chrome, Firefox, Safari and Edge. Requires native BigInt and BroadcastChannel support.
 - Accounts: Permanent UUIDs and procedural nicknames managed through Arkalon Network.
-- Privacy: No email addresses, passwords or personal information are collected. Recovery credentials remain on the identity hub.
-- Gameplay: All Research Points, currencies, relics and achievements are virtual and have no monetary value.
+- Privacy: No email addresses, passwords or real names are collected, and recovery credentials remain on the identity hub. Full details are in the [Privacy Policy](https://network.rpsleague.fi/privacy).
+- Gameplay: All Research Points, currencies, relics and achievements are virtual and have no monetary value. See the [Terms of Use](https://network.rpsleague.fi/terms).
 
 ## License
 

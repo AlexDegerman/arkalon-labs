@@ -47,8 +47,8 @@ function ArkalonEmblem({
 // Set type to 'new' (green) or 'updated' (golden/amber). Set to null when there are no active alerts.
 // Bump 'id' whenever a game launches or receives a major update to show the badge to all players.
 export const LATEST_NETWORK_ALERT = {
-  id: 'arkalon-daily-v1',
-  type: null as 'new' | 'updated' | null
+  id: 'arkalon-nexus-v1',
+  type: 'new' as 'new' | 'updated' | null
 }
 
 const SEEN_ALERT_STORAGE_KEY = 'arkalon_network_seen_alert'
@@ -70,6 +70,11 @@ const NETWORK_LINKS = [
     href: 'https://network.rpsleague.fi/feedback',
     icon: MessageSquare
   }
+] as const
+
+const LEGAL_LINKS = [
+  { label: 'Privacy', href: 'https://network.rpsleague.fi/privacy' },
+  { label: 'Terms', href: 'https://network.rpsleague.fi/terms' }
 ] as const
 
 interface ArkalonNetworkWidgetProps {
@@ -224,6 +229,20 @@ export function ArkalonNetworkWidget({
                   </a>
                 )
               })}
+            </div>
+
+            <div className="flex items-center justify-center gap-4 border-t border-(--border-default)/60 pt-2">
+              {LEGAL_LINKS.map(({ label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-0.5 text-[9px] font-mono uppercase tracking-widest text-(--text-secondary) hover:text-(--text-primary) transition-colors"
+                >
+                  {label}
+                </a>
+              ))}
             </div>
           </div>
         </>
