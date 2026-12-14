@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useUIStore } from '@/app/stores/uiStore'
 import { useGameStore } from '@/app/stores/gameStore'
 import { useMusicStore } from '@/app/stores/musicStore'
-import { saveToLocalStorage } from '@/lib/saveGame'
+import { saveToLocalStorage, serialiseState } from '@/lib/saveGame'
 import { cancelArkalonSpeech, speakArkalon } from '@/lib/arkalonTTS'
 import { playSound } from '@/hooks/useSound'
+import { saveState } from '@/app/actions/saveState'
 
 const AUTO_RELOAD_SECONDS = 10
 const UPDATE_TTS_LINE =
@@ -16,13 +17,25 @@ export default function ClientUpdateBanner() {
   const announcedRef = useRef(false)
   const reloadedRef = useRef(false)
 
-  const handleReload = useCallback(() => {
+  const handleReload = useCallback(async () => {
     if (reloadedRef.current) return
     reloadedRef.current = true
     cancelArkalonSpeech()
     const state = useGameStore.getState()
     if (state._initialized) {
       saveToLocalStorage(state)
+      const serialized = serialiseState(state)
+      // Let the cloud write settle so the reload cannot cut its request body
+      await Promise.race([
+        saveState({
+          save: serialized,
+          lastSavedTime: serialized.lastSavedTime,
+          lifetimePoints: serialized.lifetimePoints,
+          currentPoints: serialized.researchPoints,
+          cachedPPS: serialized.cachedPointsPerSecond
+        }).catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 2000))
+      ])
     }
     window.location.reload()
   }, [])
