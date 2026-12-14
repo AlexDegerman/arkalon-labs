@@ -68,11 +68,16 @@ export default function GameBootstrap() {
     const onVisibility = () => {
       if (document.visibilityState === 'visible') checkVersion()
     }
+    const onFocus = () => checkVersion()
+    const onPageShow = () => checkVersion(true)
     const onCheckEvent = () => checkVersion(true)
 
     const initialTimer = setTimeout(() => checkVersion(true), 10_000)
-    const interval = setInterval(() => checkVersion(true), 5 * 60_000)
+    // Minute polling keeps the stale-bundle window short after a deploy
+    const interval = setInterval(() => checkVersion(true), 60_000)
     document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('focus', onFocus)
+    window.addEventListener('pageshow', onPageShow)
     window.addEventListener('arkalon_check_version', onCheckEvent)
 
     return () => {
@@ -80,6 +85,8 @@ export default function GameBootstrap() {
       clearTimeout(initialTimer)
       clearInterval(interval)
       document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('focus', onFocus)
+      window.removeEventListener('pageshow', onPageShow)
       window.removeEventListener('arkalon_check_version', onCheckEvent)
     }
   }, [])
