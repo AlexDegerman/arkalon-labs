@@ -5,7 +5,9 @@ A browser-based sci-fi incremental management game I independently designed, dir
 **Play:** [labs.rpsleague.fi](https://labs.rpsleague.fi/?utm_source=github) (free, no ads, no email or password)
 
 <p align="center">
-  <img src="./assets/labs-showcase.gif" width="640" alt="Arkalon Laboratories gameplay" />
+  <img src="./assets/labs-short.gif" width="640" alt="Arkalon Laboratories preview" />
+  <br />
+  <a href="https://network.rpsleague.fi/labs-long.mp4">Watch the full walkthrough with sound</a>
 </p>
 
 ## At a glance
